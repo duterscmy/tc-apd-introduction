@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="title" content="TC-APD: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
+  <meta name="description" content="TC-APD replaces the single global confidence threshold of adaptive parallel decoding with per-token thresholds calibrated offline, accelerating diffusion language models without training or extra forward passes. ICLR 2027.">
+  <meta name="keywords" content="Diffusion Language Model, Parallel Decoding, Adaptive Parallel Decoding, Calibration, LLaDA, Inference Acceleration, ICLR 2027">
+  <meta name="author" content="Mingyu Cao, Lingfei Qian, Yan Wang, Liang He, Da Li, Xilu Wang, Lu Yin">
+  <meta name="robots" content="index, follow">
+  <meta name="language" content="English">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="University of Surrey">
+  <meta property="og:title" content="Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
+  <meta property="og:description" content="Per-token confidence thresholds, calibrated once offline, make adaptive parallel decoding of diffusion language models faster at the same quality. ICLR 2027.">
+  <meta property="og:url" content="https://duterscmy.github.io/tc-apd-introduction">
+  <meta property="og:image" content="https://duterscmy.github.io/tc-apd-introduction/static/images/overview.png">
+  <meta property="og:image:alt" content="TC-APD overview">
+  <meta property="article:author" content="Mingyu Cao">
+  <meta property="article:section" content="Research">
+  <meta property="article:tag" content="TC-APD">
+  <meta property="article:tag" content="DLMs">
+
+  <meta name="citation_title" content="Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
+  <meta name="citation_author" content="Cao, Mingyu">
+  <meta name="citation_author" content="Qian, Lingfei">
+  <meta name="citation_author" content="Wang, Yan">
+  <meta name="citation_author" content="He, Liang">
+  <meta name="citation_author" content="Li, Da">
+  <meta name="citation_author" content="Wang, Xilu">
+  <meta name="citation_author" content="Yin, Lu">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_conference_title" content="International Conference on Learning Representations (ICLR)">
+
+  <meta name="theme-color" content="#2563eb">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+  <title>TC-APD: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models</title>
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  </noscript>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models",
+    "description": "TC-APD estimates a separate confidence threshold for each token from offline denoising traces and uses them through a token-level lookup to guide adaptive parallel decoding of diffusion language models.",
+    "author": [
+      {"@type": "Person", "name": "Mingyu Cao", "affiliation": {"@type": "Organization", "name": "University of Surrey"}},
+      {"@type": "Person", "name": "Lingfei Qian", "affiliation": {"@type": "Organization", "name": "Yale University"}},
+      {"@type": "Person", "name": "Yan Wang", "affiliation": {"@type": "Organization", "name": "Yale University"}},
+      {"@type": "Person", "name": "Liang He", "affiliation": {"@type": "Organization", "name": "Tongji University"}},
+      {"@type": "Person", "name": "Da Li", "affiliation": {"@type": "Organization", "name": "University of York"}},
+      {"@type": "Person", "name": "Xilu Wang", "affiliation": {"@type": "Organization", "name": "University of Surrey"}},
+      {"@type": "Person", "name": "Lu Yin", "affiliation": {"@type": "Organization", "name": "Shenzhen University of Advanced Technology"}}
+    ],
+    "datePublished": "2027",
+    "publisher": {"@type": "Organization", "name": "International Conference on Learning Representations (ICLR)"},
+    "url": "https://duterscmy.github.io/tc-apd-introduction",
+    "image": "https://duterscmy.github.io/tc-apd-introduction/static/images/overview.png",
+    "keywords": ["diffusion language models", "parallel decoding", "calibration", "inference acceleration"],
+    "isAccessibleForFree": true
+  }
+  </script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">
+              Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models
+            </h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://duterscmy.github.io/" target="_blank">Mingyu Cao</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=EYKXSgUAAAAJ" target="_blank">Lingfei Qian</a><sup>2</sup>,</span>
+              <span class="author-block"><a href="https://medicine.yale.edu/profile/yan-wang-yw937/" target="_blank">Yan Wang</a><sup>2</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=x9IV88MAAAAJ" target="_blank">Liang He</a><sup>3</sup>,</span>
+              <span class="author-block"><a href="https://dali-dl.github.io/" target="_blank">Da Li</a><sup>4</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=Xmlr1xQAAAAJ" target="_blank">Xilu Wang</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://luuyin.com/" target="_blank">Lu Yin</a><sup>5,✉</sup></span>
+            </div>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><sup>1</sup>University of Surrey &nbsp; <sup>2</sup>Yale University &nbsp; <sup>3</sup>Tongji University &nbsp; <sup>4</sup>University of York &nbsp; <sup>5</sup>Shenzhen University of Advanced Technology</span>
+              <br>
+              <span class="author-block"><strong>ICLR 2027</strong></span>
+              <span class="eql-cntrb"><small><br><sup>✉</sup>Corresponding author</small></span>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <span class="link-block">
+                  <a href="https://openreview.net/pdf?id=bm5Bvszv36" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                    <span>Paper</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/duterscmy/TC-APD" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://openreview.net/forum?id=bm5Bvszv36" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="ai ai-open-access"></i></span>
+                    <span>OpenReview</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Overview -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Overview</h2>
+          <div class="content has-text-justified">
+            <p>
+              Adaptive parallel decoding (APD) accelerates diffusion language models by committing, at each denoising step, every masked token whose confidence exceeds a <strong>single global threshold</strong>. This implicitly assumes that a confidence value means the same thing for every token. We show that it does not.
+            </p>
+            <ul style="color: #000000; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+              <li style="margin-bottom: 0.25rem;">Different tokens reach very different <strong>final-consistency rates</strong> at the same confidence level.</li>
+              <li style="margin-bottom: 0.25rem;"><strong>TC-APD</strong> therefore calibrates a <strong>separate threshold for each token</strong> once, offline, from standard denoising traces.</li>
+              <li>At inference, the thresholds are applied by a simple table lookup: <strong>no training, no extra neural modules, no extra forward passes</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Motivation -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered">Motivation</h2>
+          <div class="content">
+            <div class="has-text-centered" style="margin-bottom: 1rem;">
+              <img src="static/images/token_confidence.png" alt="Token-level confidence and parallel decoding ratio" style="max-width: 80%; height: auto;">
+            </div>
+            <p style="font-size: 1rem;">
+              <strong>Confidence varies strongly across tokens.</strong> Some tokens (e.g., <em>relationships</em>, <em>construct</em>) are almost always decoded with low confidence, while digits and math symbols are surprisingly confident. Under a global threshold, the low-confidence tokens are rarely decoded in parallel (bottom), even when the model keeps predicting them correctly.
+            </p>
+            <div class="has-text-centered" style="margin: 2rem 0 1rem;">
+              <img src="static/images/confidence_consistency.png" alt="Confidence versus final-consistency rate" style="max-width: 90%; height: auto;">
+            </div>
+            <p style="font-size: 1rem;">
+              <strong>The confidence–consistency relationship is token-dependent.</strong> On average, the probability that an intermediate prediction matches the final output grows with confidence (a). For individual tokens, however, the same confidence corresponds to different final-consistency rates (b). This leads us to ask: <strong>Should each token have its own threshold?</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Method -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Method</h2>
+          <div class="content has-text-justified">
+            <figure class="image" style="max-width: 85%; margin: 0 auto;">
+              <img src="static/images/overview.png" alt="TC-APD decoding step" style="width: 100%; height: auto;">
+            </figure>
+            <div style="margin-top: 2rem; text-align: left; color: #000000; font-size: 1rem;">
+              <p style="margin-bottom: 1rem;">
+                (1) <strong>Offline calibration.</strong> We run standard decoding on a calibration set (5,000 Minerva-Math problems) and record every intermediate top-1 prediction, its confidence, and whether it matches the token finally committed at that position. For each token, its threshold is the <strong>smallest confidence at which its predictions are final-consistent at least 99.5% of the time</strong>, provided there is enough evidence; other tokens fall back to a default threshold.
+              </p>
+              <p>
+                (2) <strong>Inference.</strong> At each step, a masked position is committed when its confidence reaches the threshold of <strong>its own predicted token</strong>, retrieved from the table (illustrated above). The lookup adds no computation, and TC-APD can replace the global threshold of other APD decoders such as SOAR and Dynamic-DLLM.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Main Results -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered">Main Results on LLaDA</h2>
+          <div class="content">
+            <div class="has-text-centered" style="margin-bottom: 1.5rem;">
+              <img src="static/images/table1.png" alt="Main results on LLaDA-8B-Instruct" style="max-width: 100%; height: auto;">
+            </div>
+            <ul style="margin-top: 1rem; padding-left: 1.2rem; font-size: 1rem;">
+              <li style="margin-bottom: 0.5rem;">At the same maximum threshold, <span style="color: #c0504d;"><strong>TC-APD</strong></span> outperforms fixed-threshold APD: at 0.90 it lowers the average NFE from 94.7 to <strong>68.6</strong> (×2.70 → <strong>×3.73</strong>).</li>
+              <li style="margin-bottom: 0.5rem;">TC-APD (0.90) matches the accuracy of standard decoding (48.0 vs. 47.9 on average) with 3.7× fewer model forward passes.</li>
+              <li>Faster baselines such as WINO and OSDT lose 2–6 points of accuracy.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Generalization -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered">Generalization without Recalibration</h2>
+          <div class="content">
+            <div class="has-text-centered" style="margin-bottom: 1.5rem;">
+              <img src="static/images/cross_domain.png" alt="Cross-domain and cross-lingual results" style="max-width: 100%; height: auto;">
+            </div>
+            <p style="font-size: 1rem;">
+              A table calibrated once on math (Minerva-Math) or code (ACE-Code) transfers <strong>unchanged</strong> to instruction following (IFEval), multiple-choice reasoning (ARC-Challenge), summarization (XSum) and Chinese math (MGSM), reducing NFE further than Fixed APD at comparable quality. The same table also transfers to few-shot prompts, other block sizes and generation lengths, an INT8-quantized model and a GRPO-tuned checkpoint (see the paper).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Decoding Path Visualization -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered">Decoding Path Visualization</h2>
+          <div class="content">
+            <div class="has-text-centered" style="margin-bottom: 1.5rem;">
+              <img src="static/images/decoding_path.png" alt="Decoding paths of fixed-threshold APD and TC-APD" style="max-width: 100%; height: auto;">
+            </div>
+            <p style="margin-top: 1rem; color: #000000; text-align: center; font-size: 1rem;">
+              Left: fixed-threshold APD, Right: TC-APD (same example; each cell is a token committed at a given step). Fixed-threshold APD is held back by a few low-confidence tokens and needs 18 steps; TC-APD finishes the block in 8 steps (−56%).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@inproceedings{cao2027tcapd,
+  title     = {Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models},
+  author    = {Cao, Mingyu and Qian, Lingfei and Wang, Yan and He, Liang and Li, Da and Wang, Xilu and Yin, Lu},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</code></pre>
+    </div>
+  </section>
+
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
