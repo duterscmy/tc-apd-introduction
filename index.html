@@ -134,22 +134,23 @@
 <section class="section alt" id="motivation">
   <div class="wrap">
     <p class="eyebrow reveal"><span class="num">01</span>Motivation</p>
-    <h2 class="title reveal">Confidence 0.70 is not equally reliable for every token</h2>
-    <p class="sub reveal">Adaptive parallel decoding commits a token once its confidence passes <b>one global threshold</b>. But look at five tokens that the model predicted with the <b>same</b> confidence:</p>
+    <h2 class="title reveal">One global threshold cannot fit every token</h2>
+    <p class="sub reveal">Adaptive parallel decoding commits a token once its confidence passes <b>one global threshold</b>. We took five tokens and asked a simple question:</p>
 
     <div class="cmp reveal" id="mot">
-      <div class="cmp-head">
-        <span>Token</span>
-        <span>Model confidence</span>
-        <span>Stays unchanged in the final output</span>
+      <div class="cmp-q">
+        <span class="cmp-badge">confidence ≈ 0.70</span>
+        <span>When the model predicts this token with confidence 0.70, <b>how often is the prediction kept in the final output?</b></span>
       </div>
-      <div class="cmp-legend"><span><i class="sw" style="background:#94a3b8"></i>model confidence</span><span><i class="sw sw-coral"></i>stays unchanged in the final output</span></div>
-      <div id="cmp-rows"></div>
-      <div class="cmp-axis"><span></span><span></span><span class="ticks"><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></span></div>
+      <div class="cmp-plot">
+        <div class="cmp-row cmp-refrow"><span></span><span class="cmp-track bare"><span class="cmp-ref-label">model confidence: 0.70</span></span></div>
+        <div id="cmp-rows"></div>
+        <div class="cmp-row cmp-axis"><span></span><span class="ticks"><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></span></div>
+      </div>
       <div class="cmp-take" id="cmp-take">
         <i class="fas fa-arrow-right"></i>
-        A global threshold treats all five the same: <b>too cautious for <code>We</code></b>, <b>too risky for <code>/week</code></b>.
-        So TC-APD gives <b class="hl-coral">each token its own threshold</b>.
+        Same score, very different reliability. A single threshold is <b>too strict for <code>We</code></b> (97% kept) and <b>too loose for <code>/week</code></b> (78% kept).
+        TC-APD therefore gives <b class="hl-coral">each token its own threshold</b>.
       </div>
       <button class="replay" id="mot-replay"><i class="fas fa-redo"></i> Replay</button>
     </div>

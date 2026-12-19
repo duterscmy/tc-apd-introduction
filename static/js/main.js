@@ -81,13 +81,11 @@
     if (!root) return;
     // Share of predictions made at confidence ~0.70 that stay unchanged in the final output (paper Fig. 4b).
     var TOKS = [["We", 0.965], ["L", 0.921], ["friends", 0.889], ["John", 0.850], ["/week", 0.776]];
-    var CONF = 0.70;
     var wrap = $("#cmp-rows"), rows = [];
     TOKS.forEach(function (t) {
       var r = el("div", "cmp-row");
       r.innerHTML = '<span class="cmp-tok">' + t[0] + '</span>' +
-        '<span class="cmp-bar conf"><span class="fill"></span><b>0.70</b></span>' +
-        '<span class="cmp-bar rel"><span class="fill"></span><b class="val">0%</b></span>';
+        '<span class="cmp-track"><span class="fill"></span><b class="val"></b></span>';
       wrap.appendChild(r); rows.push(r);
     });
     var take = $("#cmp-take"), timers = [];
@@ -106,24 +104,24 @@
     function play() {
       timers.forEach(clearTimeout); timers = [];
       take.classList.remove("show");
+      root.classList.remove("ref");
       rows.forEach(function (r) {
         r.classList.remove("in", "best", "worst");
-        $(".conf .fill", r).style.width = "0";
-        $(".rel .fill", r).style.width = "0";
+        $(".fill", r).style.width = "0";
         $(".val", r).textContent = "";
       });
       rows.forEach(function (r, k) { later(function () { r.classList.add("in"); }, 100 + k * 80); });
-      // all confidence bars fill together: they are identical
-      later(function () { rows.forEach(function (r) { $(".conf .fill", r).style.width = (CONF * 100) + "%"; }); }, 700);
-      // reliability bars grow one by one, to different lengths
+      // the shared confidence: one dashed line at 0.70 for every token
+      later(function () { root.classList.add("ref"); }, 700);
+      // how often each prediction is kept: different for every token
       rows.forEach(function (r, k) {
         later(function () {
-          $(".rel .fill", r).style.width = (TOKS[k][1] * 100) + "%";
+          $(".fill", r).style.width = (TOKS[k][1] * 100) + "%";
           count($(".val", r), TOKS[k][1], 900);
-        }, 1900 + k * 380);
+        }, 1500 + k * 380);
       });
-      later(function () { rows[0].classList.add("best"); rows[rows.length - 1].classList.add("worst"); }, 4100);
-      later(function () { take.classList.add("show"); }, 4600);
+      later(function () { rows[0].classList.add("best"); rows[rows.length - 1].classList.add("worst"); }, 3700);
+      later(function () { take.classList.add("show"); }, 4200);
     }
     $("#mot-replay").addEventListener("click", play);
     onVisible(root, play, { threshold: 0.4 });
