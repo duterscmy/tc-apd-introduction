@@ -9,19 +9,14 @@
   <meta name="keywords" content="Diffusion Language Model, Parallel Decoding, Adaptive Parallel Decoding, Calibration, LLaDA, Inference Acceleration, ICLR 2027">
   <meta name="author" content="Mingyu Cao, Lingfei Qian, Yan Wang, Liang He, Da Li, Xilu Wang, Lu Yin">
   <meta name="robots" content="index, follow">
-  <meta name="language" content="English">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="University of Surrey">
   <meta property="og:title" content="Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
   <meta property="og:description" content="Per-token confidence thresholds, calibrated once offline, make adaptive parallel decoding of diffusion language models faster at the same quality. ICLR 2027.">
   <meta property="og:url" content="https://duterscmy.github.io/tc-apd-introduction">
   <meta property="og:image" content="https://duterscmy.github.io/tc-apd-introduction/static/images/overview.png">
   <meta property="og:image:alt" content="TC-APD overview">
-  <meta property="article:author" content="Mingyu Cao">
-  <meta property="article:section" content="Research">
-  <meta property="article:tag" content="TC-APD">
-  <meta property="article:tag" content="DLMs">
+  <meta name="twitter:card" content="summary_large_image">
 
   <meta name="citation_title" content="Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
   <meta name="citation_author" content="Cao, Mingyu">
@@ -34,36 +29,16 @@
   <meta name="citation_publication_date" content="2027">
   <meta name="citation_conference_title" content="International Conference on Learning Representations (ICLR)">
 
-  <meta name="theme-color" content="#2563eb">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://ajax.googleapis.com">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <meta name="theme-color" content="#0b1020">
 
   <title>TC-APD: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models</title>
 
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css">
-
-  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript>
-    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
-    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
-    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  </noscript>
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
   <script defer src="static/js/fontawesome.all.min.js"></script>
-  <script defer src="static/js/bulma-carousel.min.js"></script>
-  <script defer src="static/js/bulma-slider.min.js"></script>
-  <script defer src="static/js/index.js"></script>
+  <script defer src="static/js/main.js"></script>
 
   <script type="application/ld+json">
   {
@@ -91,210 +66,279 @@
 </head>
 <body>
 
-  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
-    <i class="fas fa-chevron-up"></i>
-  </button>
+<div class="progress" id="progress"></div>
 
-  <main id="main-content">
-  <section class="hero">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column has-text-centered">
-            <h1 class="title is-1 publication-title">
-              Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models
-            </h1>
-            <div class="is-size-5 publication-authors">
-              <span class="author-block"><a href="https://duterscmy.github.io/" target="_blank">Mingyu Cao</a><sup>1</sup>,</span>
-              <span class="author-block"><a href="https://scholar.google.com/citations?user=EYKXSgUAAAAJ" target="_blank">Lingfei Qian</a><sup>2</sup>,</span>
-              <span class="author-block"><a href="https://medicine.yale.edu/profile/yan-wang-yw937/" target="_blank">Yan Wang</a><sup>2</sup>,</span>
-              <span class="author-block"><a href="https://scholar.google.com/citations?user=x9IV88MAAAAJ" target="_blank">Liang He</a><sup>3</sup>,</span>
-              <span class="author-block"><a href="https://dali-dl.github.io/" target="_blank">Da Li</a><sup>4</sup>,</span>
-              <span class="author-block"><a href="https://scholar.google.com/citations?user=Xmlr1xQAAAAJ" target="_blank">Xilu Wang</a><sup>1</sup>,</span>
-              <span class="author-block"><a href="https://luuyin.com/" target="_blank">Lu Yin</a><sup>5,✉</sup></span>
-            </div>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top">TC<span>-</span>APD</a>
+    <div class="nav-links">
+      <a href="#motivation">Motivation</a>
+      <a href="#method">Method</a>
+      <a href="#path">Decoding Path</a>
+      <a href="#results">Results</a>
+      <a href="#generalization">Generalization</a>
+      <a href="#bibtex">Citation</a>
+    </div>
+  </div>
+</nav>
 
-            <div class="is-size-5 publication-authors">
-              <span class="author-block"><sup>1</sup>University of Surrey &nbsp; <sup>2</sup>Yale University &nbsp; <sup>3</sup>Tongji University &nbsp; <sup>4</sup>University of York &nbsp; <sup>5</sup>Shenzhen University of Advanced Technology</span>
-              <br>
-              <span class="author-block"><strong>ICLR 2027</strong></span>
-              <span class="eql-cntrb"><small><br><sup>✉</sup>Corresponding author</small></span>
-            </div>
+<!-- ============================ HERO ============================ -->
+<header class="hero" id="top">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="venue-pill"><span class="dot"></span>ICLR 2027</div>
+    <h1 class="hero-title">
+      <span class="grad">Beyond Global Thresholds</span>
+      <span class="hero-sub">Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models</span>
+    </h1>
 
-            <div class="column has-text-centered">
-              <div class="publication-links">
-                <span class="link-block">
-                  <a href="https://openreview.net/pdf?id=bm5Bvszv36" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                    <span>Paper</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="https://github.com/duterscmy/TC-APD" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fab fa-github"></i></span>
-                    <span>Code</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="https://openreview.net/forum?id=bm5Bvszv36" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="ai ai-open-access"></i></span>
-                    <span>OpenReview</span>
-                  </a>
-                </span>
-              </div>
-            </div>
-          </div>
+    <div class="authors">
+      <a href="https://duterscmy.github.io/" target="_blank" rel="noopener">Mingyu Cao<sup>1</sup></a>
+      <a href="https://scholar.google.com/citations?user=EYKXSgUAAAAJ" target="_blank" rel="noopener">Lingfei Qian<sup>2</sup></a>
+      <a href="https://medicine.yale.edu/profile/yan-wang-yw937/" target="_blank" rel="noopener">Yan Wang<sup>2</sup></a>
+      <a href="https://scholar.google.com/citations?user=x9IV88MAAAAJ" target="_blank" rel="noopener">Liang He<sup>3</sup></a>
+      <a href="https://dali-dl.github.io/" target="_blank" rel="noopener">Da Li<sup>4</sup></a>
+      <a href="https://scholar.google.com/citations?user=Xmlr1xQAAAAJ" target="_blank" rel="noopener">Xilu Wang<sup>1</sup></a>
+      <a href="https://luuyin.com/" target="_blank" rel="noopener">Lu Yin<sup>5,✉</sup></a>
+    </div>
+    <div class="affils">
+      <span><sup>1</sup>University of Surrey</span>
+      <span><sup>2</sup>Yale University</span>
+      <span><sup>3</sup>Tongji University</span>
+      <span><sup>4</sup>University of York</span>
+      <span><sup>5</sup>Shenzhen University of Advanced Technology</span>
+      <span class="corr"><sup>✉</sup>Corresponding author</span>
+    </div>
+
+    <div class="hero-buttons">
+      <a class="btn btn-light" href="https://openreview.net/pdf?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i>Paper</a>
+      <a class="btn btn-light" href="https://github.com/duterscmy/TC-APD" target="_blank" rel="noopener"><i class="fab fa-github"></i>Code</a>
+      <a class="btn btn-ghost" href="https://openreview.net/forum?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-comments"></i>OpenReview</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num"><span class="count" data-to="3.73" data-dec="2">0</span><small>×</small></div>
+        <div class="stat-label">fewer forward passes than<br>standard decoding on LLaDA</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num"><span class="count" data-to="48.0" data-dec="1">0</span></div>
+        <div class="stat-label">average accuracy<br>(standard decoding: 47.9)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num"><span class="count" data-to="27.6" data-dec="1">0</span><small>%</small></div>
+        <div class="stat-label">fewer NFE than fixed-threshold<br>APD at the same max threshold</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">0</div>
+        <div class="stat-label">training, extra modules<br>or extra forward passes</div>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#tldr" aria-label="Scroll down"><span></span></a>
+</header>
+
+<main>
+
+<!-- ============================ TL;DR ============================ -->
+<section class="section" id="tldr">
+  <div class="wrap">
+    <p class="eyebrow reveal">TL;DR</p>
+    <h2 class="lead reveal">A confidence of <span class="hl-blue">0.85</span> does not mean the same thing for every token.
+      TC-APD gives <span class="hl-coral">each token its own threshold</span>, calibrated once offline, and decodes diffusion LMs faster at the same quality.</h2>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+        <h3>The problem</h3>
+        <p>Adaptive parallel decoding commits every masked token whose confidence exceeds <b>one global threshold</b>. Tokens that are already reliable at lower confidence still have to wait.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon coral"><i class="fas fa-sliders-h"></i></div>
+        <h3>The fix</h3>
+        <p>From standard denoising traces, find for each token the <b>smallest confidence at which it is final-consistent ≥ 99.5%</b> of the time.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon amber"><i class="fas fa-bolt"></i></div>
+        <h3>The cost</h3>
+        <p>A <b>table lookup</b> at inference. No training, no auxiliary network, no extra forward pass. It also plugs into SOAR and Dynamic-DLLM.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MOTIVATION ============================ -->
+<section class="section alt" id="motivation">
+  <div class="wrap">
+    <p class="eyebrow reveal">Motivation</p>
+    <h2 class="title reveal">Confidence is token-dependent</h2>
+    <div class="fig-row">
+      <figure class="fig reveal">
+        <img src="static/images/token_confidence.png" alt="Average confidence and parallel-decoding ratio of selected tokens" loading="lazy">
+        <figcaption><b>Confidence varies strongly across tokens.</b> Some tokens (<em>relationships</em>, <em>construct</em>) are almost always predicted with low confidence, while digits and math symbols are very confident. Under a global threshold, the low-confidence tokens are rarely decoded in parallel (bottom), even when the model keeps predicting them correctly.</figcaption>
+      </figure>
+      <figure class="fig reveal">
+        <img src="static/images/confidence_consistency.png" alt="Confidence versus final-consistency rate, averaged and per token" loading="lazy">
+        <figcaption><b>The same confidence means different reliability.</b> On average, the chance that an intermediate prediction matches the final output grows with confidence (a). Per token, however, the same confidence corresponds to very different final-consistency rates (b). So, <b>should each token have its own threshold?</b></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ METHOD ============================ -->
+<section class="section" id="method">
+  <div class="wrap">
+    <p class="eyebrow reveal">Method</p>
+    <h2 class="title reveal">One decoding step, two rules</h2>
+    <p class="sub reveal">The same model forward pass, the same five predictions. Only the commit rule changes. Toggle between them.</p>
+
+    <div class="demo reveal" id="demo">
+      <div class="demo-head">
+        <div class="seg" role="tablist" aria-label="Commit rule">
+          <button class="seg-btn" data-mode="global" role="tab">Global threshold τ = 0.90</button>
+          <button class="seg-btn active" data-mode="token" role="tab">TC-APD: token-level τ<sub>v</sub></button>
+        </div>
+        <div class="demo-score"><span id="demo-count">3</span> / 5 tokens committed this step</div>
+      </div>
+
+      <div class="demo-grid">
+        <div class="demo-rowlabel">input</div>
+        <div class="demo-cells" id="demo-input"></div>
+        <div class="demo-rowlabel">top-1 prediction</div>
+        <div class="demo-cells" id="demo-pred"></div>
+        <div class="demo-rowlabel">confidence vs. τ</div>
+        <div class="demo-cells" id="demo-bars"></div>
+        <div class="demo-rowlabel">output</div>
+        <div class="demo-cells" id="demo-out"></div>
+      </div>
+
+      <div class="demo-foot">
+        <div class="lookup">
+          <span class="lookup-title"><i class="fas fa-table"></i> threshold table</span>
+          <span class="chip" data-tok="The">The&nbsp;: 0.79</span>
+          <span class="chip" data-tok="price">price&nbsp;: 0.56</span>
+          <span class="chip" data-tok="is">is&nbsp;: 0.88</span>
+          <span class="chip" data-tok="$">$&nbsp;: 0.90</span>
+          <span class="chip" data-tok="10">10&nbsp;: 0.85</span>
+          <span class="chip dim">… 1,453 tokens</span>
+        </div>
+        <button class="replay" id="demo-replay"><i class="fas fa-redo"></i> Replay</button>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div>
+          <h3>Offline calibration</h3>
+          <p>Run standard decoding on a calibration set (5,000 Minerva-Math problems) and record every intermediate top-1 prediction, its confidence, and whether it matches the token finally committed at that position. A token's threshold is the <b>smallest confidence at which its predictions are final-consistent at least 99.5% of the time</b>, given enough evidence; other tokens fall back to a default.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num coral">2</div>
+        <div>
+          <h3>Inference by lookup</h3>
+          <p>At each step, a masked position is committed when its confidence reaches the threshold of <b>its own predicted token</b>, clipped to a min/max range. The lookup is free, and TC-APD can replace the global threshold inside other APD decoders such as <b>SOAR</b> and <b>Dynamic-DLLM</b>.</p>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
+<!-- ============================ DECODING PATH ============================ -->
+<section class="section dark" id="path">
+  <div class="wrap">
+    <p class="eyebrow reveal">Decoding path</p>
+    <h2 class="title reveal">Same block, <span class="hl-coral">56% fewer steps</span></h2>
+    <p class="sub reveal">One 32-token block of a real LLaDA generation (paper Fig. 7). Each cell lights up at the step its token is committed; hatched cells were committed with low confidence.</p>
 
-  <!-- Overview -->
-  <section class="section hero is-light">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Overview</h2>
-          <div class="content has-text-justified">
-            <p>
-              Adaptive parallel decoding (APD) accelerates diffusion language models by committing, at each denoising step, every masked token whose confidence exceeds a <strong>single global threshold</strong>. This implicitly assumes that a confidence value means the same thing for every token. We show that it does not.
-            </p>
-            <ul style="color: #000000; margin-top: 0.5rem; margin-bottom: 0.5rem;">
-              <li style="margin-bottom: 0.25rem;">Different tokens reach very different <strong>final-consistency rates</strong> at the same confidence level.</li>
-              <li style="margin-bottom: 0.25rem;"><strong>TC-APD</strong> therefore calibrates a <strong>separate threshold for each token</strong> once, offline, from standard denoising traces.</li>
-              <li>At inference, the thresholds are applied by a simple table lookup: <strong>no training, no extra neural modules, no extra forward passes</strong>.</li>
-            </ul>
-          </div>
+    <div class="race reveal" id="race">
+      <div class="race-col">
+        <div class="race-head">
+          <span class="tag tag-blue">Fixed-threshold APD</span>
+          <span class="race-steps"><b id="race-fixed">0</b> steps</span>
         </div>
+        <div class="race-grid" id="grid-fixed" aria-label="Fixed-threshold APD decoding path"></div>
+      </div>
+      <div class="race-col">
+        <div class="race-head">
+          <span class="tag tag-coral">TC-APD</span>
+          <span class="race-steps"><b id="race-tc">0</b> steps</span>
+        </div>
+        <div class="race-grid" id="grid-tc" aria-label="TC-APD decoding path"></div>
+        <div class="race-done" id="race-done"><i class="fas fa-flag-checkered"></i> Block finished in 8 steps, Fixed APD needs 18</div>
       </div>
     </div>
-  </section>
+    <div class="race-ctrl">
+      <button class="replay light" id="race-replay"><i class="fas fa-play"></i> Replay</button>
+      <span class="race-legend"><i class="sw sw-blue"></i>Fixed <i class="sw sw-coral"></i>TC-APD <i class="sw sw-hatch"></i>low confidence</span>
+    </div>
+  </div>
+</section>
 
+<!-- ============================ RESULTS ============================ -->
+<section class="section" id="results">
+  <div class="wrap">
+    <p class="eyebrow reveal">Main results on LLaDA-8B-Instruct</p>
+    <h2 class="title reveal">Faster at the same accuracy</h2>
+    <p class="sub reveal">At the same maximum threshold, TC-APD beats fixed-threshold APD: at 0.90 it lowers the average NFE from 94.7 to <b>68.6</b> (×2.70 → <b>×3.73</b>) while matching standard decoding (48.0 vs. 47.9). Hover a point or a row for details.</p>
 
-  <!-- Motivation -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3 has-text-centered">Motivation</h2>
-          <div class="content">
-            <div class="has-text-centered" style="margin-bottom: 1rem;">
-              <img src="static/images/token_confidence.png" alt="Token-level confidence and parallel decoding ratio" style="max-width: 80%; height: auto;">
-            </div>
-            <p style="font-size: 1rem;">
-              <strong>Confidence varies strongly across tokens.</strong> Some tokens (e.g., <em>relationships</em>, <em>construct</em>) are almost always decoded with low confidence, while digits and math symbols are surprisingly confident. Under a global threshold, the low-confidence tokens are rarely decoded in parallel (bottom), even when the model keeps predicting them correctly.
-            </p>
-            <div class="has-text-centered" style="margin: 2rem 0 1rem;">
-              <img src="static/images/confidence_consistency.png" alt="Confidence versus final-consistency rate" style="max-width: 90%; height: auto;">
-            </div>
-            <p style="font-size: 1rem;">
-              <strong>The confidence–consistency relationship is token-dependent.</strong> On average, the probability that an intermediate prediction matches the final output grows with confidence (a). For individual tokens, however, the same confidence corresponds to different final-consistency rates (b). This leads us to ask: <strong>Should each token have its own threshold?</strong>
-            </p>
-          </div>
+    <div class="tabs reveal" id="bench-tabs" role="tablist" aria-label="Benchmark">
+      <button class="tab active" data-b="3">Average</button>
+      <button class="tab" data-b="0">GSM8K</button>
+      <button class="tab" data-b="1">MATH500</button>
+      <button class="tab" data-b="2">HumanEval</button>
+    </div>
+
+    <div class="results reveal">
+      <div class="chart-card">
+        <div class="chart-legend">
+          <span><i class="sw sw-coral round"></i>TC-APD</span>
+          <span><i class="sw sw-blue round"></i>Fixed APD</span>
+          <span><i class="sw sw-gray round"></i>Other methods</span>
+          <span><i class="sw sw-ink round"></i>Standard decoding</span>
         </div>
+        <svg id="scatter" role="img" aria-label="Accuracy versus speedup for all methods"></svg>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+      <div class="rank-card">
+        <table class="rank" id="rank">
+          <thead><tr><th>Method</th><th>Acc</th><th>NFE</th><th>Speedup</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
     </div>
-  </section>
 
+    <details class="full-table reveal">
+      <summary><i class="fas fa-table"></i> Show the full Table 1 from the paper</summary>
+      <img src="static/images/table1.png" alt="Table 1: main results on LLaDA-8B-Instruct" loading="lazy">
+    </details>
+  </div>
+</section>
 
-  <!-- Method -->
-  <section class="section hero is-light">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Method</h2>
-          <div class="content has-text-justified">
-            <figure class="image" style="max-width: 85%; margin: 0 auto;">
-              <img src="static/images/overview.png" alt="TC-APD decoding step" style="width: 100%; height: auto;">
-            </figure>
-            <div style="margin-top: 2rem; text-align: left; color: #000000; font-size: 1rem;">
-              <p style="margin-bottom: 1rem;">
-                (1) <strong>Offline calibration.</strong> We run standard decoding on a calibration set (5,000 Minerva-Math problems) and record every intermediate top-1 prediction, its confidence, and whether it matches the token finally committed at that position. For each token, its threshold is the <strong>smallest confidence at which its predictions are final-consistent at least 99.5% of the time</strong>, provided there is enough evidence; other tokens fall back to a default threshold.
-              </p>
-              <p>
-                (2) <strong>Inference.</strong> At each step, a masked position is committed when its confidence reaches the threshold of <strong>its own predicted token</strong>, retrieved from the table (illustrated above). The lookup adds no computation, and TC-APD can replace the global threshold of other APD decoders such as SOAR and Dynamic-DLLM.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+<!-- ============================ GENERALIZATION ============================ -->
+<section class="section alt" id="generalization">
+  <div class="wrap">
+    <p class="eyebrow reveal">Generalization</p>
+    <h2 class="title reveal">Calibrate once on math, transfer anywhere</h2>
+    <p class="sub reveal">The table calibrated on Minerva-Math is used <b>unchanged</b> on instruction following, multiple-choice reasoning, summarization and Chinese math. Bars show NFE (lower is faster); quality stays on par.</p>
+
+    <div class="gen" id="gen"></div>
+    <div class="chart-legend center reveal">
+      <span><i class="sw sw-ink"></i>Standard decoding</span>
+      <span><i class="sw sw-blue"></i>Fixed APD (0.90)</span>
+      <span><i class="sw sw-coral"></i>TC-APD (Minerva-Math table)</span>
     </div>
-  </section>
+    <p class="note reveal">The same table also transfers to few-shot prompts, other block sizes and generation lengths, an INT8-quantized model and a GRPO-tuned checkpoint. A table calibrated on ACE-Code behaves the same way. See the paper for details.</p>
+  </div>
+</section>
 
-
-  <!-- Main Results -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3 has-text-centered">Main Results on LLaDA</h2>
-          <div class="content">
-            <div class="has-text-centered" style="margin-bottom: 1.5rem;">
-              <img src="static/images/table1.png" alt="Main results on LLaDA-8B-Instruct" style="max-width: 100%; height: auto;">
-            </div>
-            <ul style="margin-top: 1rem; padding-left: 1.2rem; font-size: 1rem;">
-              <li style="margin-bottom: 0.5rem;">At the same maximum threshold, <span style="color: #c0504d;"><strong>TC-APD</strong></span> outperforms fixed-threshold APD: at 0.90 it lowers the average NFE from 94.7 to <strong>68.6</strong> (×2.70 → <strong>×3.73</strong>).</li>
-              <li style="margin-bottom: 0.5rem;">TC-APD (0.90) matches the accuracy of standard decoding (48.0 vs. 47.9 on average) with 3.7× fewer model forward passes.</li>
-              <li>Faster baselines such as WINO and OSDT lose 2–6 points of accuracy.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- Generalization -->
-  <section class="section hero is-light">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3 has-text-centered">Generalization without Recalibration</h2>
-          <div class="content">
-            <div class="has-text-centered" style="margin-bottom: 1.5rem;">
-              <img src="static/images/cross_domain.png" alt="Cross-domain and cross-lingual results" style="max-width: 100%; height: auto;">
-            </div>
-            <p style="font-size: 1rem;">
-              A table calibrated once on math (Minerva-Math) or code (ACE-Code) transfers <strong>unchanged</strong> to instruction following (IFEval), multiple-choice reasoning (ARC-Challenge), summarization (XSum) and Chinese math (MGSM), reducing NFE further than Fixed APD at comparable quality. The same table also transfers to few-shot prompts, other block sizes and generation lengths, an INT8-quantized model and a GRPO-tuned checkpoint (see the paper).
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- Decoding Path Visualization -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3 has-text-centered">Decoding Path Visualization</h2>
-          <div class="content">
-            <div class="has-text-centered" style="margin-bottom: 1.5rem;">
-              <img src="static/images/decoding_path.png" alt="Decoding paths of fixed-threshold APD and TC-APD" style="max-width: 100%; height: auto;">
-            </div>
-            <p style="margin-top: 1rem; color: #000000; text-align: center; font-size: 1rem;">
-              Left: fixed-threshold APD, Right: TC-APD (same example; each cell is a token committed at a given step). Fixed-threshold APD is held back by a few low-confidence tokens and needs 18 steps; TC-APD finishes the block in 8 steps (−56%).
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  </main>
-
-
-  <section class="section" id="BibTeX">
-    <div class="container is-max-desktop content">
-      <div class="bibtex-header">
-        <h2 class="title">BibTeX</h2>
-        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
-          <i class="fas fa-copy"></i>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div>
+<!-- ============================ BIBTEX ============================ -->
+<section class="section" id="bibtex">
+  <div class="wrap narrow">
+    <p class="eyebrow reveal">Citation</p>
+    <div class="bib reveal">
+      <button class="copy" id="copy-bib"><i class="fas fa-copy"></i> <span>Copy</span></button>
       <pre id="bibtex-code"><code>@inproceedings{cao2027tcapd,
   title     = {Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models},
   author    = {Cao, Mingyu and Qian, Lingfei and Wang, Yan and He, Liang and Li, Da and Wang, Xilu and Yin, Lu},
@@ -302,23 +346,19 @@
   year      = {2027}
 }</code></pre>
     </div>
-  </section>
+  </div>
+</section>
 
+</main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="columns is-centered">
-        <div class="column is-8">
-          <div class="content">
-            <p>
-              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
-              You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </footer>
+<footer class="footer">
+  <div class="wrap">
+    <p>TC-APD · ICLR 2027 · <a href="https://github.com/duterscmy/TC-APD" target="_blank" rel="noopener">Code on GitHub</a></p>
+    <p class="small">Page content is licensed under <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>. Inspired by the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
 
 </body>
 </html>

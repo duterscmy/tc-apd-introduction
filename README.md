@@ -5,4 +5,4 @@ Project page for **Beyond Global Thresholds: Token-Level Calibrated Adaptive Par
 - Page: https://duterscmy.github.io/tc-apd-introduction
 - Code: https://github.com/duterscmy/TC-APD
 
-Built with the [Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template).
+A self-contained static page (`index.html`, `static/css/style.css`, `static/js/main.js`); no build step.
