@@ -75,124 +75,58 @@
   }
   $$(".count").forEach(function (n, i) { countUp(n, 700 + i * 120); });
 
-  /* ---------------- motivation animation ---------------- */
+  /* ---------------- motivation: same confidence, different reliability ---------------- */
   (function motivation() {
-    var svgEl = $("#mot-svg");
-    if (!svgEl) return;
-    // Final-consistency rate per confidence bin (width 0.1), pooled over all tokens (analysis_confidence.ipynb).
-    var BINS = [0.093932, 0.187738, 0.346395, 0.498214, 0.622893, 0.734089, 0.849984, 0.92661, 0.972121, 0.996823];
-    // Final-consistency rate of individual tokens at confidence in [0.675, 0.725] (paper Fig. 4b).
+    var root = $("#mot");
+    if (!root) return;
+    // Share of predictions made at confidence ~0.70 that stay unchanged in the final output (paper Fig. 4b).
     var TOKS = [["We", 0.965], ["L", 0.921], ["friends", 0.889], ["John", 0.850], ["/week", 0.776]];
-    var REF = 0.70, MID = 0.889, ZOOM = 0.70;
-    var VW = 620, VH = 380, ML = 52, MR = 16, MT = 18, MB = 48;
-    svgEl.setAttribute("viewBox", "0 0 " + VW + " " + VH);
-    var sx = function (c) { return ML + c * (VW - ML - MR); };
-    var st = { d0: 0, grow: 0, spread: 0 };   // y-domain lower bound, bar growth, dot spread
-    function sy(r) { return VH - MB - (r - st.d0) / (1 - st.d0) * (VH - MT - MB); }
-
-    var defs = svg("defs", {}, svgEl);
-    var clip = svg("clipPath", { id: "mot-clip" }, defs);
-    svg("rect", { x: ML, y: MT - 12, width: VW - ML - MR, height: VH - MT - MB + 12 }, clip);
-    var gGrid = svg("g", { "class": "axis" }, svgEl);
-    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (c) {
-      svg("text", { x: sx(c), y: VH - MB + 18, "text-anchor": "middle" }, svgEl).setAttribute("class", "axis-x");
-    });
-    $$("text.axis-x", svgEl).forEach(function (t, k) { t.textContent = (k * 0.2).toFixed(1); t.setAttribute("style", "fill:#64748b;font-size:11px"); });
-    svg("text", { "class": "axis-title", x: ML + (VW - ML - MR) / 2, y: VH - 8, "text-anchor": "middle" }, svgEl).textContent = "Confidence of the intermediate prediction";
-    svg("text", { "class": "axis-title", transform: "translate(13," + (MT + (VH - MT - MB) / 2) + ") rotate(-90)", "text-anchor": "middle" }, svgEl).textContent = "Final-consistency rate";
-    var zoomNote = svg("text", { "class": "zoom-note fade", x: VW - MR, y: MT - 4, "text-anchor": "end", opacity: 0 }, svgEl);
-    zoomNote.textContent = "y-axis zoomed to 70–100%";
-    var gPlot = svg("g", { "clip-path": "url(#mot-clip)" }, svgEl);
-    var bw = (VW - ML - MR) / 10;
-    var bars = BINS.map(function (r, k) {
-      var b = svg("rect", { "class": "mbar", x: sx(k / 10) + 2, width: bw - 4, rx: 4 }, gPlot);
-      svg("title", {}, b).textContent = "Confidence " + (k / 10).toFixed(1) + "–" + ((k + 1) / 10).toFixed(1) + ": " + (r * 100).toFixed(1) + "% final-consistent";
-      return b;
-    });
-    var x0 = sx(REF);
-    var ref = svg("line", { "class": "mref fade", x1: x0, x2: x0, y1: MT, y2: VH - MB, opacity: 0 }, svgEl);
-    var refLbl = svg("text", { "class": "mref-lbl fade", x: x0 + 8, y: VH - MB - 10, opacity: 0 }, svgEl);
-    refLbl.textContent = "same confidence ≈ 0.70";
-    var spread = svg("rect", { "class": "mspread fade", x: x0 - 13, width: 26, rx: 10, opacity: 0 }, svgEl);
-    var LX = x0 - 30;
-    var dots = [], labs = [], leads = [];
+    var CONF = 0.70;
+    var wrap = $("#cmp-rows"), rows = [];
     TOKS.forEach(function (t) {
-      leads.push(svg("line", { "class": "mlead fade", opacity: 0 }, svgEl));
-      var g = svg("g", { "class": "mdot fade", opacity: 0 }, svgEl);
-      var c = svg("circle", { cx: x0, r: 7 }, g);
-      svg("title", {}, g).textContent = t[0] + ": " + (t[1] * 100).toFixed(1) + "% final-consistent at confidence ≈ 0.70";
-      dots.push(c);
-      var tx = svg("text", { "class": "mlab fade", x: LX, "text-anchor": "end", opacity: 0 }, svgEl);
-      tx.innerHTML = t[0] + ' <tspan class="v">' + (t[1] * 100).toFixed(1) + '%</tspan>';
-      labs.push(tx);
+      var r = el("div", "cmp-row");
+      r.innerHTML = '<span class="cmp-tok">' + t[0] + '</span>' +
+        '<span class="cmp-bar conf"><span class="fill"></span><b>0.70</b></span>' +
+        '<span class="cmp-bar rel"><span class="fill"></span><b class="val">0%</b></span>';
+      wrap.appendChild(r); rows.push(r);
     });
-
-    function render() {
-      // grid + y ticks for the current domain
-      while (gGrid.firstChild) gGrid.removeChild(gGrid.firstChild);
-      var range = 1 - st.d0, stp = range > 0.6 ? 0.25 : (range > 0.4 ? 0.1 : 0.05);
-      for (var r = Math.ceil(st.d0 / stp - 1e-9) * stp; r <= 1 + 1e-9; r += stp) {
-        svg("line", { "class": "gridl", x1: ML, x2: VW - MR, y1: sy(r), y2: sy(r) }, gGrid);
-        svg("text", { x: ML - 8, y: sy(r) + 4, "text-anchor": "end" }, gGrid).textContent = Math.round(r * 100) + "%";
-      }
-      var base = VH - MB;
-      bars.forEach(function (b, k) {
-        var top = sy(st.d0 + (BINS[k] - st.d0) * 1) ;
-        var h = Math.max(0, (base - top)) * Math.min(1, Math.max(0, st.grow * 10 - k * 0.9));
-        b.setAttribute("y", base - h); b.setAttribute("height", h);
-      });
-      var ys = TOKS.map(function (t) { return sy(MID + (t[1] - MID) * st.spread); });
-      dots.forEach(function (c, k) { c.setAttribute("cy", ys[k]); });
-      spread.setAttribute("y", Math.min.apply(null, ys) - 12);
-      spread.setAttribute("height", Math.max.apply(null, ys) - Math.min.apply(null, ys) + 24);
-      var ly = ys.slice();
-      for (var it = 0; it < 30; it++) {
-        for (var k = 1; k < ly.length; k++) if (ly[k] - ly[k - 1] < 18) { var d = (18 - (ly[k] - ly[k - 1])) / 2; ly[k] += d; ly[k - 1] -= d; }
-      }
-      labs.forEach(function (t, k) { t.setAttribute("y", ly[k] + 4); });
-      leads.forEach(function (l, k) { l.setAttribute("x1", x0 - 9); l.setAttribute("y1", ys[k]); l.setAttribute("x2", LX + 4); l.setAttribute("y2", ly[k]); });
-    }
-    var gen = 0;
-    function tween(key, to, dur, done) {
-      var from = st[key], t0 = null, my = gen;
-      if (REDUCED || !dur) { st[key] = to; render(); if (done) done(); return; }
-      function f(ts) {
-        if (my !== gen) return;
-        if (t0 === null) t0 = ts;
-        var p = Math.min(1, (ts - t0) / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        st[key] = from + (to - from) * e; render();
-        if (p < 1) raf = requestAnimationFrame(f); else if (done) done();
-      }
-      raf = requestAnimationFrame(f);
-    }
-    var steps = $$(".mot-steps li"), timers = [], raf = null;
+    var take = $("#cmp-take"), timers = [];
     function later(fn, ms) { timers.push(setTimeout(fn, REDUCED ? 0 : ms)); }
-    function show(nodes, on) { nodes.forEach(function (n) { n.setAttribute("opacity", on ? 1 : 0); }); }
-    function step(k) { steps.forEach(function (li, j) { li.classList.toggle("on", j <= k); }); }
-    function play() {
-      timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); gen++;
-      st.d0 = 0; st.grow = 0; st.spread = 0; render();
-      step(-1);
-      bars.forEach(function (b) { b.classList.remove("dim"); });
-      show([ref, refLbl, spread, zoomNote].concat(leads, labs, $$(".mdot", svgEl)), false);
-      later(function () { step(0); tween("grow", 1, 1500); }, 150);
-      later(function () {
-        show([ref, refLbl], true);
-        bars.forEach(function (b, k) { if (k !== 6 && k !== 7) b.classList.add("dim"); });
-      }, 2000);
-      later(function () { show($$(".mdot", svgEl), true); }, 2500);
-      later(function () {
-        step(1);
-        show([zoomNote, spread], true);
-        tween("d0", ZOOM, 1400);
-        later(function () { tween("spread", 1, 1200); }, 200);
-      }, 3200);
-      later(function () { show(leads.concat(labs), true); }, 4500);
-      later(function () { step(2); }, 6200);
+    function count(node, to, dur) {
+      if (REDUCED) { node.textContent = (to * 100).toFixed(1) + "%"; return; }
+      var t0 = null;
+      function f(ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        node.textContent = (to * 100 * e).toFixed(1) + "%";
+        if (p < 1) requestAnimationFrame(f);
+      }
+      requestAnimationFrame(f);
     }
-    render();
+    function play() {
+      timers.forEach(clearTimeout); timers = [];
+      take.classList.remove("show");
+      rows.forEach(function (r) {
+        r.classList.remove("in", "best", "worst");
+        $(".conf .fill", r).style.width = "0";
+        $(".rel .fill", r).style.width = "0";
+        $(".val", r).textContent = "";
+      });
+      rows.forEach(function (r, k) { later(function () { r.classList.add("in"); }, 100 + k * 80); });
+      // all confidence bars fill together: they are identical
+      later(function () { rows.forEach(function (r) { $(".conf .fill", r).style.width = (CONF * 100) + "%"; }); }, 700);
+      // reliability bars grow one by one, to different lengths
+      rows.forEach(function (r, k) {
+        later(function () {
+          $(".rel .fill", r).style.width = (TOKS[k][1] * 100) + "%";
+          count($(".val", r), TOKS[k][1], 900);
+        }, 1900 + k * 380);
+      });
+      later(function () { rows[0].classList.add("best"); rows[rows.length - 1].classList.add("worst"); }, 4100);
+      later(function () { take.classList.add("show"); }, 4600);
+    }
     $("#mot-replay").addEventListener("click", play);
-    onVisible($("#mot"), play, { threshold: 0.4 });
+    onVisible(root, play, { threshold: 0.4 });
   })();
 
   /* ---------------- method demo (paper Fig. 1) ---------------- */

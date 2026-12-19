@@ -223,29 +223,34 @@ b, strong { font-weight: 650; }
 .race-legend { color: var(--ink-2); font-size: .88rem; display: flex; align-items: center; gap: 8px; }
 .race-legend .sw { margin-left: 10px; }
 
-/* ---------- motivation animation ---------- */
-.mot { display: grid; grid-template-columns: 1.55fr 1fr; gap: 26px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 22px 26px; }
-#mot-svg { width: 100%; height: auto; display: block; overflow: visible; }
-#mot-svg .axis text { fill: var(--muted); font-size: 11px; }
-#mot-svg .axis-title { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
-#mot-svg .gridl { stroke: #eef1f6; }
-#mot-svg .mbar { fill: #d5dde8; transition: fill .4s; }
-#mot-svg .mbar.dim { fill: #e8edf3; }
-#mot-svg .mref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
-#mot-svg .mref-lbl { fill: var(--ink-2); font-size: 11.5px; font-weight: 600; }
-#mot-svg .mdot circle { fill: var(--coral); stroke: #fff; stroke-width: 2px; }
-#mot-svg .mlab { font-size: 12.5px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
-#mot-svg .mlab tspan.v { fill: #b84a31; }
-#mot-svg .mlead { stroke: #94a3b8; stroke-width: 1; }
-#mot-svg .mspread { fill: rgba(229, 102, 74, .12); }
-#mot-svg .fade { transition: opacity .5s; }
-#mot-svg .zoom-note { fill: var(--muted); font-size: 11px; font-style: italic; }
-.mot-steps { list-style: none; margin: 0 0 16px; padding: 0; counter-reset: st; }
-.mot-steps li { position: relative; padding: 10px 0 10px 40px; color: var(--ink-2); font-size: .95rem; opacity: .35; transition: opacity .5s; }
-.mot-steps li::before { counter-increment: st; content: counter(st); position: absolute; left: 0; top: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; background: #e2e8f0; color: var(--ink-2); transition: background .4s, color .4s; }
-.mot-steps li.on { opacity: 1; }
-.mot-steps li.on::before { background: var(--coral); color: #fff; }
-.mot-steps code, .sub code { font-family: var(--mono); font-size: .85em; background: var(--bg-alt); padding: 1px 5px; border-radius: 4px; }
+/* ---------- motivation comparison ---------- */
+.cmp { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 24px 28px 22px; }
+.cmp-head, .cmp-row, .cmp-axis { display: grid; grid-template-columns: 110px 220px 1fr; gap: 22px; align-items: center; }
+.cmp-head { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.cmp-row { padding: 9px 0; opacity: 0; transform: translateX(-12px); transition: opacity .5s, transform .5s; }
+.cmp-row.in { opacity: 1; transform: none; }
+.cmp-tok { font-family: var(--mono); font-weight: 600; font-size: 1rem; text-align: center; padding: 7px 0; border-radius: 9px; background: var(--bg-alt); border: 1px solid var(--line); transition: background .4s, border-color .4s; }
+.cmp-bar { position: relative; height: 26px; border-radius: 7px; background: #f1f4f8; }
+.cmp-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 7px; transition: width 1s cubic-bezier(.2, .7, .2, 1); }
+.cmp-bar.conf .fill { background: #94a3b8; }
+.cmp-bar.rel .fill { background: var(--coral); opacity: .85; }
+.cmp-bar b { position: absolute; top: 50%; transform: translateY(-50%); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.cmp-bar.conf b { right: 8px; color: var(--ink-2); }
+.cmp-bar.rel b { right: -64px; width: 56px; color: var(--ink); }
+.cmp-bar.rel { margin-right: 64px; }
+.cmp-row.best .cmp-tok { background: #ecfdf3; border-color: #86efac; }
+.cmp-row.worst .cmp-tok { background: var(--coral-soft); border-color: #f3a593; }
+.cmp-row.best .val::after { content: " ▲"; color: #16a34a; font-size: .7rem; }
+.cmp-row.worst .val::after { content: " ▼"; color: var(--coral); font-size: .7rem; }
+.cmp-axis { margin-top: 2px; }
+.cmp-axis .ticks { display: flex; justify-content: space-between; margin-right: 64px; font-size: .72rem; color: var(--muted); font-style: normal; }
+.cmp-axis .ticks i { font-style: normal; }
+.cmp-take { margin-top: 18px; padding: 14px 18px; border-radius: 12px; background: #fff7f4; border: 1px solid #f6cfc4; font-size: 1.02rem; color: var(--ink); opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
+.cmp-take.show { opacity: 1; transform: none; }
+.cmp-take > i { color: var(--coral); margin-right: 6px; }
+.cmp-take code, .sub code { font-family: var(--mono); font-size: .88em; background: #fff; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); }
+.cmp .replay { margin-top: 14px; padding: 6px 14px; font-size: .82rem; }
+.cmp-legend { display: none; flex-wrap: wrap; gap: 4px 14px; font-size: .78rem; color: var(--ink-2); margin-bottom: 6px; }
 .src-note { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
 
 /* swatches + legends */
@@ -337,7 +342,8 @@ b, strong { font-weight: 650; }
 @media (max-width: 960px) {
   .nav-links { display: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
-  .fig-row, .steps, .results, .race, .mot { grid-template-columns: 1fr; }
+  .fig-row, .steps, .results, .race { grid-template-columns: 1fr; }
+  .cmp-head, .cmp-row, .cmp-axis { grid-template-columns: 90px 160px 1fr; gap: 14px; }
   .gen { grid-template-columns: repeat(2, 1fr); }
   .keyidea { font-size: 1rem; }
 }
@@ -352,6 +358,15 @@ b, strong { font-weight: 650; }
   .stat-num { font-size: 1.8rem; }
   .gauge-thr::after { font-size: .6rem; content: attr(data-s); }
   .gauge-conf { font-size: .62rem; }
+  .cmp { padding: 18px 16px; }
+  .cmp-head, .cmp-axis { display: none; }
+  .cmp-legend { display: flex; }
+  .cmp-row { grid-template-columns: 74px 1fr; grid-template-areas: "tok conf" "tok rel"; gap: 5px 12px; padding: 8px 0; }
+  .cmp-tok { grid-area: tok; font-size: .85rem; }
+  .cmp-bar { height: 18px; }
+  .cmp-bar.conf { grid-area: conf; margin-right: 64px; }
+  .cmp-bar.rel { grid-area: rel; }
+  .cmp-bar b { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -134,23 +134,26 @@
 <section class="section alt" id="motivation">
   <div class="wrap">
     <p class="eyebrow reveal"><span class="num">01</span>Motivation</p>
-    <h2 class="title reveal">Same confidence, different reliability</h2>
-    <p class="sub reveal">Adaptive parallel decoding commits every token whose confidence passes <b>one global threshold</b>, as if confidence meant the same thing for every token.</p>
+    <h2 class="title reveal">Confidence 0.70 is not equally reliable for every token</h2>
+    <p class="sub reveal">Adaptive parallel decoding commits a token once its confidence passes <b>one global threshold</b>. But look at five tokens that the model predicted with the <b>same</b> confidence:</p>
 
-    <div class="mot reveal" id="mot">
-      <div class="mot-chart">
-        <svg id="mot-svg" role="img" aria-label="Final-consistency rate by confidence, pooled and for five tokens at confidence 0.70"></svg>
+    <div class="cmp reveal" id="mot">
+      <div class="cmp-head">
+        <span>Token</span>
+        <span>Model confidence</span>
+        <span>Stays unchanged in the final output</span>
       </div>
-      <div class="mot-side">
-        <ol class="mot-steps">
-          <li data-k="0"><b>On average</b>, higher confidence means a prediction is more likely to be final.</li>
-          <li data-k="1"><b>Per token</b>, it varies: at confidence 0.70, from <b>77.6%</b> (<code>/week</code>) to <b>96.5%</b> (<code>We</code>).</li>
-          <li data-k="2"><b>So one threshold cannot fit all tokens</b>.</li>
-        </ol>
-        <button class="replay" id="mot-replay"><i class="fas fa-redo"></i> Replay</button>
+      <div class="cmp-legend"><span><i class="sw" style="background:#94a3b8"></i>model confidence</span><span><i class="sw sw-coral"></i>stays unchanged in the final output</span></div>
+      <div id="cmp-rows"></div>
+      <div class="cmp-axis"><span></span><span></span><span class="ticks"><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></span></div>
+      <div class="cmp-take" id="cmp-take">
+        <i class="fas fa-arrow-right"></i>
+        A global threshold treats all five the same: <b>too cautious for <code>We</code></b>, <b>too risky for <code>/week</code></b>.
+        So TC-APD gives <b class="hl-coral">each token its own threshold</b>.
       </div>
+      <button class="replay" id="mot-replay"><i class="fas fa-redo"></i> Replay</button>
     </div>
-    <p class="src-note reveal">Bars: final-consistency rate per confidence bin, pooled over all tokens (LLaDA standard-decoding traces). Dots: single tokens with confidence in [0.675, 0.725].</p>
+    <p class="src-note reveal">LLaDA standard-decoding traces. Each row: intermediate predictions of that token made with confidence in [0.675, 0.725], and the share that equals the token finally committed at the same position (paper Fig. 4b).</p>
 
     <details class="full-table reveal">
       <summary><i class="fas fa-image"></i> Show the paper figures</summary>
