@@ -372,7 +372,7 @@
     svg("text", { "class": "better", x: VW - MR, y: MT - 10, "text-anchor": "end" }, svgEl).textContent = "better ↗";
     var gLead = svg("g", {}, svgEl), gPts = svg("g", {}, svgEl), gLbl = svg("g", {}, svgEl);
     var tip = $("#tooltip"), card = svgEl.parentNode;
-    var tbody = $("#rank tbody");
+    var tbody = $("#rank tbody");  // optional linked table
 
     // draw order: grays first, ours last (on top)
     var order = M.map(function (m, i) { return i; }).sort(function (a, b) {
@@ -389,7 +389,7 @@
       lbls[i].textContent = m.short;
       leads[i] = svg("line", { "class": "lead", opacity: 0 }, gLead);
     });
-    M.forEach(function (m, i) {
+    if (tbody) M.forEach(function (m, i) {
       var tr = el("tr", m.g === "coral" ? "ours" : "");
       tr.innerHTML = '<td><i class="sw round sw-' + m.g + '"></i>' + m.name + '</td><td></td><td></td><td></td>';
       tbody.appendChild(tr); rows[i] = tr;
@@ -478,7 +478,7 @@
     var anim = null;
     function update(animate) {
       scales();
-      M.forEach(function (m, i) {
+      if (rows.length) M.forEach(function (m, i) {
         var d = m.d[bench], tds = rows[i].children;
         tds[1].textContent = d[0].toFixed(1);
         tds[2].textContent = d[1].toFixed(1);
@@ -557,14 +557,10 @@
       var red = (g.fixed - g.tc) / g.fixed * 100;
       var c = el("div", "gcard reveal");
       c.style.transitionDelay = (idx * 0.1) + "s";
-      function bar(label, v, color) {
-        return '<div class="gbar"><div class="gbar-top"><span>' + label + '</span><span>' + v.toFixed(1) + '</span></div>' +
-          '<div class="gbar-track"><div class="gbar-fill" data-w="' + (v / 256 * 100) + '" style="background:' + color + '"></div></div></div>';
-      }
-      c.innerHTML = '<h3>' + g.name + '</h3><div class="task">' + g.task + '</div>' +
-        bar("Standard", 256, "#475569") + bar("Fixed APD", g.fixed, "#2f6f9f") + bar("TC-APD", g.tc, "#e5664a") +
-        '<div class="gbadge">−<span class="gcount" data-to="' + red.toFixed(1) + '">0</span>%<small>NFE vs. Fixed APD</small></div>' +
-        '<div class="gq">' + g.q[0] + ': ' + g.q[1].toFixed(2) + ' · ' + g.q[2].toFixed(2) + ' · <b>' + g.q[3].toFixed(2) + '</b></div>';
+      c.innerHTML = '<div class="gname">' + g.name + '</div><div class="task">' + g.task + '</div>' +
+        '<div class="gbadge">−<span class="gcount" data-to="' + red.toFixed(1) + '">0</span>%</div>' +
+        '<div class="gsub">NFE vs. Fixed APD<br><span>' + g.fixed.toFixed(1) + ' → <b>' + g.tc.toFixed(1) + '</b></span></div>' +
+        '<div class="gq">' + g.q[0] + ' ' + g.q[2].toFixed(1) + ' → <b>' + g.q[3].toFixed(1) + '</b></div>';
       root.appendChild(c); cards.push(c);
     });
     // reveal these freshly-created cards too
@@ -576,7 +572,6 @@
     } else cards.forEach(function (c) { c.classList.add("in"); });
     onVisible(root, function () {
       setTimeout(function () {
-        $$(".gbar-fill", root).forEach(function (f) { f.style.width = f.dataset.w + "%"; });
         $$(".gcount", root).forEach(function (n, i) { n.dataset.dec = "1"; countUp(n, 300 + i * 100); });
       }, REDUCED ? 0 : 250);
     }, { threshold: 0.3 });

@@ -289,17 +289,30 @@ b, strong { font-weight: 650; }
 .full-table img { margin-top: 14px; }
 
 /* ---------- generalization ---------- */
-.gen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.gcard { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
-.gcard h3 { margin: 0; font-size: 1.05rem; }
-.gcard .task { font-size: .8rem; color: var(--muted); margin-bottom: 14px; }
-.gbar { margin: 10px 0; }
-.gbar-top { display: flex; justify-content: space-between; font-size: .78rem; color: var(--ink-2); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-.gbar-track { height: 10px; border-radius: 6px; background: #eef1f6; overflow: hidden; }
-.gbar-fill { height: 100%; width: 0; border-radius: 6px; transition: width 1.2s cubic-bezier(.2, .7, .2, 1); }
-.gbadge { display: inline-block; margin-top: 12px; font-weight: 800; font-size: 1.5rem; letter-spacing: -.02em; color: #b84a31; }
-.gbadge small { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
-.gq { margin-top: 10px; font-size: .8rem; color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 10px; font-variant-numeric: tabular-nums; }
+.gen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.gcard { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; text-align: center; transition: transform .3s, box-shadow .3s; }
+.gcard:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.gname { font-weight: 700; font-size: 1.05rem; }
+.gcard .task { font-size: .8rem; color: var(--muted); }
+.gbadge { margin: 12px 0 2px; font-weight: 800; font-size: 2.4rem; letter-spacing: -.03em; color: var(--coral); font-variant-numeric: tabular-nums; }
+.gsub { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+.gsub span { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.gq { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ---------- key idea (hero) ---------- */
+.keyidea { margin: 34px auto 0; max-width: 760px; padding: 18px 24px; border-radius: 16px; background: #fff7f4; border: 1px solid #f6cfc4; font-size: 1.08rem; line-height: 1.6; color: var(--ink); text-align: left; animation: rise .9s .55s ease both; }
+.keyidea-tag { display: inline-block; margin-right: 8px; padding: 2px 9px; border-radius: 6px; background: var(--coral); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; vertical-align: 2px; }
+.metrics { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; color: var(--muted); font-size: .95rem; animation: rise .9s .65s ease both; }
+.metrics b { color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; margin-right: 3px; }
+.eyebrow .num { display: inline-block; margin-right: 10px; padding: 1px 7px; border-radius: 5px; background: var(--coral); color: #fff; letter-spacing: .04em; }
+
+/* ---------- results (single chart) ---------- */
+.chart-card { max-width: 860px; margin: 0 auto; }
+.chart-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.chart-top .tabs { margin-bottom: 0; }
+.chart-top .tab { padding: 6px 14px; font-size: .85rem; }
+.full-table { max-width: 860px; margin-left: auto; margin-right: auto; }
+.full-table img + img { margin-top: 18px; }
 
 /* ---------- bibtex + footer ---------- */
 .bib { position: relative; background: #f8fafc; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
@@ -326,6 +339,7 @@ b, strong { font-weight: 650; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .fig-row, .steps, .results, .race, .mot { grid-template-columns: 1fr; }
   .gen { grid-template-columns: repeat(2, 1fr); }
+  .keyidea { font-size: 1rem; }
 }
 @media (max-width: 640px) {
   .section { padding: 72px 18px; }
@@ -334,7 +348,7 @@ b, strong { font-weight: 650; }
   .demo-rowlabel { text-align: left; }
   .demo-cells { gap: 6px; }
   .tok { font-size: .78rem; }
-  .gen { grid-template-columns: 1fr; }
+  .gen { grid-template-columns: repeat(2, 1fr); }
   .stat-num { font-size: 1.8rem; }
   .gauge-thr::after { font-size: .6rem; content: attr(data-s); }
   .gauge-conf { font-size: .62rem; }

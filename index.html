@@ -115,23 +115,15 @@
       <a class="btn btn-outline" href="https://openreview.net/forum?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-comments"></i>OpenReview</a>
     </div>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-num"><span class="count" data-to="3.73" data-dec="2">0</span><small>×</small></div>
-        <div class="stat-label">fewer forward passes than standard decoding on LLaDA</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num"><span class="count" data-to="48.0" data-dec="1">0</span></div>
-        <div class="stat-label">average accuracy (standard decoding: 47.9)</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num"><span class="count" data-to="27.6" data-dec="1">0</span><small>%</small></div>
-        <div class="stat-label">fewer NFE than fixed-threshold APD at the same max threshold</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">0</div>
-        <div class="stat-label">training, extra modules or extra forward passes</div>
-      </div>
+    <div class="keyidea">
+      <span class="keyidea-tag">Key idea</span>
+      The same confidence means <b>different reliability for different tokens</b>.
+      So instead of one global threshold, TC-APD gives <b class="hl-coral">each token its own threshold</b>, calibrated once offline.
+    </div>
+    <div class="metrics">
+      <span><b><span class="count" data-to="3.73" data-dec="2">0</span>×</b> fewer forward passes</span>
+      <span><b>48.0</b> vs. 47.9 accuracy</span>
+      <span><b>0</b> training or extra passes</span>
     </div>
   </div>
 </header>
@@ -141,9 +133,9 @@
 <!-- ============================ MOTIVATION ============================ -->
 <section class="section alt" id="motivation">
   <div class="wrap">
-    <p class="eyebrow reveal">Motivation</p>
-    <h2 class="title reveal">One global threshold, many different tokens</h2>
-    <p class="sub reveal">Adaptive parallel decoding commits every masked token whose confidence exceeds <b>a single global threshold</b>. This assumes that a confidence value means the same thing for every token. It does not.</p>
+    <p class="eyebrow reveal"><span class="num">01</span>Motivation</p>
+    <h2 class="title reveal">Same confidence, different reliability</h2>
+    <p class="sub reveal">Adaptive parallel decoding commits every token whose confidence passes <b>one global threshold</b>, as if confidence meant the same thing for every token.</p>
 
     <div class="mot reveal" id="mot">
       <div class="mot-chart">
@@ -151,34 +143,29 @@
       </div>
       <div class="mot-side">
         <ol class="mot-steps">
-          <li data-k="0"><b>On average, confidence is informative.</b> Pooled over all tokens, an intermediate prediction is more likely to survive to the final output when its confidence is higher.</li>
-          <li data-k="1"><b>Per token, it is not.</b> At the same confidence (≈ 0.70), the final-consistency rate ranges from <b>77.6%</b> for <code>/week</code> to <b>96.5%</b> for <code>We</code>. Across 500 frequent tokens, P10–P90 spans 82.7%–93.9%.</li>
-          <li data-k="2"><b>So one threshold cannot fit all.</b> It is too strict for reliable tokens, which wait for no reason, and too loose for unreliable ones. <span class="hl-coral"><b>TC-APD gives each token its own threshold.</b></span></li>
+          <li data-k="0"><b>On average</b>, higher confidence means a prediction is more likely to be final.</li>
+          <li data-k="1"><b>Per token</b>, it varies: at confidence 0.70, from <b>77.6%</b> (<code>/week</code>) to <b>96.5%</b> (<code>We</code>).</li>
+          <li data-k="2"><b>So one threshold cannot fit all tokens</b>.</li>
         </ol>
         <button class="replay" id="mot-replay"><i class="fas fa-redo"></i> Replay</button>
       </div>
     </div>
-    <p class="src-note reveal">Bars: final-consistency rate per confidence bin, pooled over all tokens in LLaDA standard-decoding traces. Dots: individual tokens with confidence in [0.675, 0.725].</p>
+    <p class="src-note reveal">Bars: final-consistency rate per confidence bin, pooled over all tokens (LLaDA standard-decoding traces). Dots: single tokens with confidence in [0.675, 0.725].</p>
 
-    <div class="fig-row">
-      <figure class="fig reveal">
-        <img src="static/images/token_confidence.png" alt="Average confidence and parallel-decoding ratio of selected tokens" loading="lazy">
-        <figcaption><b>Confidence varies strongly across tokens.</b> Some tokens (<em>relationships</em>, <em>construct</em>) are almost always predicted with low confidence, while digits and math symbols are very confident. Under a global threshold, low-confidence tokens are rarely decoded in parallel (bottom), even when the model keeps predicting them correctly.</figcaption>
-      </figure>
-      <figure class="fig reveal">
-        <img src="static/images/confidence_consistency.png" alt="Confidence versus final-consistency rate, averaged and per token" loading="lazy">
-        <figcaption><b>The paper's version of the animation above.</b> (a) Final-consistency rate grows with confidence on average. (b) For individual tokens, the same confidence corresponds to different final-consistency rates. So, <b>should each token have its own threshold?</b></figcaption>
-      </figure>
-    </div>
+    <details class="full-table reveal">
+      <summary><i class="fas fa-image"></i> Show the paper figures</summary>
+      <img src="static/images/token_confidence.png" alt="Average confidence and parallel-decoding ratio of selected tokens" loading="lazy">
+      <img src="static/images/confidence_consistency.png" alt="Confidence versus final-consistency rate, averaged and per token" loading="lazy">
+    </details>
   </div>
 </section>
 
 <!-- ============================ METHOD ============================ -->
 <section class="section" id="method">
   <div class="wrap">
-    <p class="eyebrow reveal">Method</p>
-    <h2 class="title reveal">One decoding step, two rules</h2>
-    <p class="sub reveal">The same model forward pass, the same five predictions. Only the commit rule changes. Toggle between them.</p>
+    <p class="eyebrow reveal"><span class="num">02</span>Method</p>
+    <h2 class="title reveal">One threshold per token</h2>
+    <p class="sub reveal">Same forward pass, same predictions; only the commit rule changes. Toggle to compare.</p>
 
     <div class="demo reveal" id="demo">
       <div class="demo-head">
@@ -217,17 +204,13 @@
     <div class="steps">
       <div class="step reveal">
         <div class="step-num">1</div>
-        <div>
-          <h3>Offline calibration</h3>
-          <p>Run standard decoding on a calibration set (5,000 Minerva-Math problems) and record every intermediate top-1 prediction, its confidence, and whether it matches the token finally committed at that position. A token's threshold is the <b>smallest confidence at which its predictions are final-consistent at least 99.5% of the time</b>, given enough evidence; other tokens fall back to a default.</p>
-        </div>
+        <div><h3>Calibrate once, offline</h3>
+          <p>From standard decoding traces, each token's threshold is the lowest confidence at which it is final-consistent <b>≥ 99.5%</b> of the time.</p></div>
       </div>
       <div class="step reveal">
         <div class="step-num coral">2</div>
-        <div>
-          <h3>Inference by lookup</h3>
-          <p>At each step, a masked position is committed when its confidence reaches the threshold of <b>its own predicted token</b>, clipped to a min/max range. The lookup is free, and TC-APD can replace the global threshold inside other APD decoders such as <b>SOAR</b> and <b>Dynamic-DLLM</b>.</p>
-        </div>
+        <div><h3>Decode with a lookup</h3>
+          <p>Commit a position when its confidence reaches its predicted token's threshold. Free at inference; plugs into SOAR and Dynamic-DLLM.</p></div>
       </div>
     </div>
   </div>
@@ -236,9 +219,9 @@
 <!-- ============================ DECODING PATH ============================ -->
 <section class="section alt" id="path">
   <div class="wrap">
-    <p class="eyebrow reveal">Decoding path</p>
+    <p class="eyebrow reveal"><span class="num">03</span>Example</p>
     <h2 class="title reveal">Same block, <span class="hl-coral">56% fewer steps</span></h2>
-    <p class="sub reveal">One 32-token block of a real LLaDA generation (paper Fig. 7). Each cell lights up at the step its token is committed; hatched cells were committed with low confidence.</p>
+    <p class="sub reveal">One 32-token block of a real LLaDA generation (paper Fig. 7). Each cell lights up at the step its token is committed.</p>
 
     <div class="race reveal" id="race">
       <div class="race-col">
@@ -267,38 +250,31 @@
 <!-- ============================ RESULTS ============================ -->
 <section class="section" id="results">
   <div class="wrap">
-    <p class="eyebrow reveal">Main results on LLaDA-8B-Instruct</p>
-    <h2 class="title reveal">Faster at the same accuracy</h2>
-    <p class="sub reveal">At the same maximum threshold, TC-APD beats fixed-threshold APD: at 0.90 it lowers the average NFE from 94.7 to <b>68.6</b> (×2.70 → <b>×3.73</b>) while matching standard decoding (48.0 vs. 47.9). Hover a point or a row for details.</p>
+    <p class="eyebrow reveal"><span class="num">04</span>Main results on LLaDA-8B-Instruct</p>
+    <h2 class="title reveal">Faster, with no accuracy loss</h2>
+    <p class="sub reveal">At the same max threshold (0.90), TC-APD cuts the average NFE from 94.7 to <b>68.6</b> (×2.70 → <b>×3.73</b>) and matches standard decoding (48.0 vs. 47.9).</p>
 
-    <div class="tabs reveal" id="bench-tabs" role="tablist" aria-label="Benchmark">
-      <button class="tab active" data-b="3">Average</button>
-      <button class="tab" data-b="0">GSM8K</button>
-      <button class="tab" data-b="1">MATH500</button>
-      <button class="tab" data-b="2">HumanEval</button>
-    </div>
-
-    <div class="results reveal">
-      <div class="chart-card">
+    <div class="chart-card reveal">
+      <div class="chart-top">
         <div class="chart-legend">
           <span><i class="sw sw-coral round"></i>TC-APD</span>
           <span><i class="sw sw-blue round"></i>Fixed APD</span>
           <span><i class="sw sw-gray round"></i>Other methods</span>
-          <span><i class="sw sw-ink round"></i>Standard decoding</span>
+          <span><i class="sw sw-ink round"></i>Standard</span>
         </div>
-        <svg id="scatter" role="img" aria-label="Accuracy versus speedup for all methods"></svg>
-        <div class="tooltip" id="tooltip"></div>
+        <div class="tabs" id="bench-tabs" role="tablist" aria-label="Benchmark">
+          <button class="tab active" data-b="3">Average</button>
+          <button class="tab" data-b="0">GSM8K</button>
+          <button class="tab" data-b="1">MATH500</button>
+          <button class="tab" data-b="2">HumanEval</button>
+        </div>
       </div>
-      <div class="rank-card">
-        <table class="rank" id="rank">
-          <thead><tr><th>Method</th><th>Acc</th><th>NFE</th><th>Speedup</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
+      <svg id="scatter" role="img" aria-label="Accuracy versus speedup for all methods"></svg>
+      <div class="tooltip" id="tooltip"></div>
     </div>
 
     <details class="full-table reveal">
-      <summary><i class="fas fa-table"></i> Show the full Table 1 from the paper</summary>
+      <summary><i class="fas fa-table"></i> Show the full Table 1</summary>
       <img src="static/images/table1.png" alt="Table 1: main results on LLaDA-8B-Instruct" loading="lazy">
     </details>
   </div>
@@ -307,17 +283,10 @@
 <!-- ============================ GENERALIZATION ============================ -->
 <section class="section alt" id="generalization">
   <div class="wrap">
-    <p class="eyebrow reveal">Generalization</p>
-    <h2 class="title reveal">Calibrate once on math, transfer anywhere</h2>
-    <p class="sub reveal">The table calibrated on Minerva-Math is used <b>unchanged</b> on instruction following, multiple-choice reasoning, summarization and Chinese math. Bars show NFE (lower is faster); quality stays on par.</p>
-
+    <p class="eyebrow reveal"><span class="num">05</span>Generalization</p>
+    <h2 class="title reveal">Calibrate on math, use anywhere</h2>
+    <p class="sub reveal">The Minerva-Math table, used <b>unchanged</b> on other tasks: fewer NFE than Fixed APD (0.90) at the same quality.</p>
     <div class="gen" id="gen"></div>
-    <div class="chart-legend center reveal">
-      <span><i class="sw sw-ink"></i>Standard decoding</span>
-      <span><i class="sw sw-blue"></i>Fixed APD (0.90)</span>
-      <span><i class="sw sw-coral"></i>TC-APD (Minerva-Math table)</span>
-    </div>
-    <p class="note reveal">The same table also transfers to few-shot prompts, other block sizes and generation lengths, an INT8-quantized model and a GRPO-tuned checkpoint. A table calibrated on ACE-Code behaves the same way. See the paper for details.</p>
   </div>
 </section>
 
