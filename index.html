@@ -76,6 +76,7 @@
       <a href="#method">Method</a>
       <a href="#path">Decoding Path</a>
       <a href="#results">Results</a>
+      <a href="#plug">Plug-and-play</a>
       <a href="#generalization">Generalization</a>
       <a href="#bibtex">Citation</a>
     </div>
@@ -256,7 +257,7 @@
   <div class="wrap">
     <p class="eyebrow reveal"><span class="num">04</span>Main results on LLaDA-8B-Instruct</p>
     <h2 class="title reveal">Faster, with no accuracy loss</h2>
-    <p class="sub reveal">At the same max threshold (0.90), TC-APD cuts the average NFE from 94.7 to <b>68.6</b> (×2.70 → <b>×3.73</b>) and matches standard decoding (48.0 vs. 47.9).</p>
+    <p class="sub reveal">Average over GSM8K, MATH500 and HumanEval. At the same max threshold (0.90), TC-APD cuts the average NFE from 94.7 to <b>68.6</b> (×2.70 → <b>×3.73</b>) and matches standard decoding (48.0 vs. 47.9).</p>
 
     <div class="chart-card reveal">
       <div class="chart-top">
@@ -266,14 +267,8 @@
           <span><i class="sw sw-gray round"></i>Other methods</span>
           <span><i class="sw sw-ink round"></i>Standard</span>
         </div>
-        <div class="tabs" id="bench-tabs" role="tablist" aria-label="Benchmark">
-          <button class="tab active" data-b="3">Average</button>
-          <button class="tab" data-b="0">GSM8K</button>
-          <button class="tab" data-b="1">MATH500</button>
-          <button class="tab" data-b="2">HumanEval</button>
-        </div>
       </div>
-      <svg id="scatter" role="img" aria-label="Accuracy versus speedup for all methods"></svg>
+      <svg id="scatter" role="img" aria-label="Average accuracy versus speedup for all methods"></svg>
       <div class="tooltip" id="tooltip"></div>
     </div>
 
@@ -285,9 +280,24 @@
 </section>
 
 <!-- ============================ GENERALIZATION ============================ -->
-<section class="section alt" id="generalization">
+<!-- ============================ PLUG-AND-PLAY ============================ -->
+<section class="section alt" id="plug">
   <div class="wrap">
-    <p class="eyebrow reveal"><span class="num">05</span>Generalization</p>
+    <p class="eyebrow reveal"><span class="num">05</span>Plug-and-play</p>
+    <h2 class="title reveal">Works on top of other parallel decoders</h2>
+    <p class="sub reveal">TC-APD only swaps the global threshold for a per-token table lookup, so it drops into existing decoders <b>without changing anything else</b>. Each one gets faster at about the same accuracy.</p>
+    <div class="chart-legend plug-legend reveal">
+      <span><i class="sw sw-blue"></i>Original decoder</span>
+      <span><i class="sw sw-coral"></i>+ TC-APD</span>
+    </div>
+    <div class="plug" id="plug-cards"></div>
+    <p class="src-note reveal">LLaDA-8B-Instruct, average over GSM8K, MATH500 and HumanEval. Fast-dLLM refers to its fixed-threshold parallel decoding (τ = 0.90; Fixed APD in Table 1); SOAR and Dynamic-DLLM from paper Tables A4 and A5.</p>
+  </div>
+</section>
+
+<section class="section" id="generalization">
+  <div class="wrap">
+    <p class="eyebrow reveal"><span class="num">06</span>Generalization</p>
     <h2 class="title reveal">Calibrate on math, use anywhere</h2>
     <p class="sub reveal">The Minerva-Math table, used <b>unchanged</b> on other tasks: fewer NFE than Fixed APD (0.90) at the same quality.</p>
     <div class="gen" id="gen"></div>

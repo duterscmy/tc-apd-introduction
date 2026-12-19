@@ -474,6 +474,42 @@
     onVisible(svgEl, function () { update(true); }, { threshold: 0.3 });
   })();
 
+  /* ---------------- plug-and-play cards (Table 1, A4, A5; averages) ---------------- */
+  (function plug() {
+    var root = $("#plug-cards");
+    if (!root) return;
+    var P = [
+      { name: "Fast-dLLM", desc: "fixed-threshold parallel decoding", base: [47.7, 94.7, 2.70], ours: [48.0, 68.6, 3.73] },
+      { name: "SOAR", desc: "adds position beam search", base: [49.0, 86.8, 2.95], ours: [48.6, 64.7, 3.96] },
+      { name: "Dynamic-DLLM", desc: "online adaptive thresholds", base: [47.4, 93.1, 2.75], ours: [47.8, 68.6, 3.73] }
+    ];
+    var MAX = 4.2, cards = [];
+    P.forEach(function (p, idx) {
+      var gain = (p.ours[2] / p.base[2] - 1) * 100;
+      var c = el("div", "pcard reveal");
+      c.style.transitionDelay = (idx * 0.1) + "s";
+      c.innerHTML = '<div class="pcard-top"><div><div class="pname">' + p.name + '</div><div class="pdesc">' + p.desc + '</div></div>' +
+        '<div class="pgain">+<span class="pcount" data-to="' + gain.toFixed(0) + '">0</span>%<small>faster</small></div></div>' +
+        '<div class="pbar base"><div class="track"><div class="fill" data-w="' + p.base[2] + '"><span>' + p.name + '</span></div></div><b>×' + p.base[2].toFixed(2) + '</b></div>' +
+        '<div class="pbar ours"><div class="track"><div class="fill" data-w="' + p.ours[2] + '"><span>+ TC-APD</span></div></div><b>×' + p.ours[2].toFixed(2) + '</b></div>' +
+        '<div class="pmeta"><span>NFE ' + p.base[1].toFixed(1) + ' → <b>' + p.ours[1].toFixed(1) + '</b></span><span>Acc ' + p.base[0].toFixed(1) + ' → <b>' + p.ours[0].toFixed(1) + '</b></span></div>';
+      root.appendChild(c); cards.push(c);
+    });
+    if ("IntersectionObserver" in window && !REDUCED) {
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      cards.forEach(function (c) { io.observe(c); });
+    } else cards.forEach(function (c) { c.classList.add("in"); });
+    onVisible(root, function () {
+      cards.forEach(function (c, i) {
+        var f = $$(".fill", c);
+        setTimeout(function () { f[0].style.width = (f[0].dataset.w / MAX * 100) + "%"; }, REDUCED ? 0 : 200 + i * 150);
+        setTimeout(function () { f[1].style.width = (f[1].dataset.w / MAX * 100) + "%"; countUp($(".pcount", c), 0); }, REDUCED ? 0 : 900 + i * 150);
+      });
+    }, { threshold: 0.3 });
+  })();
+
   /* ---------------- generalization cards ---------------- */
   (function gen() {
     var root = $("#gen");
