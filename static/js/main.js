@@ -474,40 +474,99 @@
     onVisible(svgEl, function () { update(true); }, { threshold: 0.3 });
   })();
 
-  /* ---------------- plug-and-play cards (Table 1, A4, A5; averages) ---------------- */
+  /* ---------------- plug-and-play chart (Table 1, A4, A5; averages) ---------------- */
   (function plug() {
-    var root = $("#plug-cards");
-    if (!root) return;
+    var svgEl = $("#plug-chart");
+    if (!svgEl) return;
     var P = [
-      { name: "Fast-dLLM", desc: "fixed-threshold parallel decoding", base: [47.7, 94.7, 2.70], ours: [48.0, 68.6, 3.73] },
-      { name: "SOAR", desc: "adds position beam search", base: [49.0, 86.8, 2.95], ours: [48.6, 64.7, 3.96] },
-      { name: "Dynamic-DLLM", desc: "online adaptive thresholds", base: [47.4, 93.1, 2.75], ours: [47.8, 68.6, 3.73] }
+      { name: "Fast-dLLM", desc: "fixed-threshold decoding", base: [47.7, 2.70], ours: [48.0, 3.73] },
+      { name: "SOAR", desc: "adds position beam search", base: [49.0, 2.95], ours: [48.6, 3.96] },
+      { name: "Dynamic-DLLM", desc: "online adaptive thresholds", base: [47.4, 2.75], ours: [47.8, 3.73] }
     ];
-    var MAX = 4.2, cards = [];
-    P.forEach(function (p, idx) {
-      var gain = (p.ours[2] / p.base[2] - 1) * 100;
-      var c = el("div", "pcard reveal");
-      c.style.transitionDelay = (idx * 0.1) + "s";
-      c.innerHTML = '<div class="pcard-top"><div><div class="pname">' + p.name + '</div><div class="pdesc">' + p.desc + '</div></div>' +
-        '<div class="pgain">+<span class="pcount" data-to="' + gain.toFixed(0) + '">0</span>%<small>faster</small></div></div>' +
-        '<div class="pbar base"><div class="track"><div class="fill" data-w="' + p.base[2] + '"><span>' + p.name + '</span></div></div><b>×' + p.base[2].toFixed(2) + '</b></div>' +
-        '<div class="pbar ours"><div class="track"><div class="fill" data-w="' + p.ours[2] + '"><span>+ TC-APD</span></div></div><b>×' + p.ours[2].toFixed(2) + '</b></div>' +
-        '<div class="pmeta"><span>NFE ' + p.base[1].toFixed(1) + ' → <b>' + p.ours[1].toFixed(1) + '</b></span><span>Acc ' + p.base[0].toFixed(1) + ' → <b>' + p.ours[0].toFixed(1) + '</b></span></div>';
-      root.appendChild(c); cards.push(c);
-    });
-    if ("IntersectionObserver" in window && !REDUCED) {
-      var io = new IntersectionObserver(function (en) {
-        en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-      }, { threshold: 0.12 });
-      cards.forEach(function (c) { io.observe(c); });
-    } else cards.forEach(function (c) { c.classList.add("in"); });
-    onVisible(root, function () {
-      cards.forEach(function (c, i) {
-        var f = $$(".fill", c);
-        setTimeout(function () { f[0].style.width = (f[0].dataset.w / MAX * 100) + "%"; }, REDUCED ? 0 : 200 + i * 150);
-        setTimeout(function () { f[1].style.width = (f[1].dataset.w / MAX * 100) + "%"; countUp($(".pcount", c), 0); }, REDUCED ? 0 : 900 + i * 150);
+    var rows = [], narrow = null;
+    function build() {
+      narrow = svgEl.parentNode.clientWidth < 600;
+      while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+      // wide: name column on the left; narrow: name above each lane
+      var L = narrow ? { VW: 380, X0: 30, X1: 270, ROW: 100, TOP: 40, ACC: 338, nameY: 24, dotY: 62 }
+                     : { VW: 860, X0: 190, X1: 690, ROW: 84, TOP: 46, ACC: 790, nameY: 40, dotY: 42 };
+      var S0 = 1, S1 = 4.5, VH = L.TOP + L.ROW * P.length + 44;
+      function sx(v) { return L.X0 + (v - S0) / (S1 - S0) * (L.X1 - L.X0); }
+      svgEl.setAttribute("viewBox", "0 0 " + L.VW + " " + VH);
+      var defs = svg("defs", {}, svgEl);
+      var mk = svg("marker", { id: "plug-head", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto" }, defs);
+      svg("path", { d: "M0,0 L10,5 L0,10 z", fill: "#e5664a" }, mk);
+      var gGrid = svg("g", { "class": "grid" }, svgEl), gAxis = svg("g", { "class": "axis" }, svgEl);
+      var yb = L.TOP + L.ROW * P.length;
+      for (var x = 1; x <= 4; x++) {
+        svg("line", { x1: sx(x), x2: sx(x), y1: L.TOP - 6, y2: yb }, gGrid);
+        svg("text", { x: sx(x), y: yb + 18, "text-anchor": "middle" }, gAxis).textContent = "×" + x;
+      }
+      svg("text", { "class": "axis-title", x: (L.X0 + L.X1) / 2, y: yb + 38, "text-anchor": "middle" }, svgEl).textContent = narrow ? "Speedup (higher is faster)" : "Speedup over standard decoding (higher is faster)";
+      svg("text", { "class": "col-title", x: L.ACC, y: L.TOP - 14, "text-anchor": "middle" }, svgEl).textContent = narrow ? "Acc." : "Accuracy (%)";
+      rows = P.map(function (p, i) {
+        var top = L.TOP + L.ROW * i, cy = top + (narrow ? L.dotY : L.ROW / 2);
+        svg("rect", { "class": "lane", x: 0, y: top + 6, width: L.VW, height: L.ROW - 12, rx: 12 }, svgEl);
+        if (narrow) {
+          var nm = svg("text", { "class": "name", x: 14, y: top + L.nameY + 6 }, svgEl);
+          nm.innerHTML = p.name + ' <tspan class="desc" dx="6">' + p.desc + '</tspan>';
+        } else {
+          svg("text", { "class": "name", x: 18, y: cy - 2 }, svgEl).textContent = p.name;
+          svg("text", { "class": "desc", x: 18, y: cy + 17 }, svgEl).textContent = p.desc;
+        }
+        var xb = sx(p.base[1]), xo = sx(p.ours[1]);
+        var line = svg("line", { "class": "arrow", x1: xb, y1: cy, x2: xb, y2: cy, "marker-end": "url(#plug-head)" }, svgEl);
+        svg("circle", { cx: xb, cy: cy, r: 9, fill: "#2f6f9f", stroke: "#fff", "stroke-width": 2 }, svgEl);
+        var oDot = svg("circle", { cx: xb, cy: cy, r: 10, fill: "#e5664a", stroke: "#fff", "stroke-width": 2, opacity: 0 }, svgEl);
+        svg("text", { "class": "v base", x: xb, y: cy + 28, "text-anchor": "middle" }, svgEl).textContent = "×" + p.base[1].toFixed(2);
+        var oVal = svg("text", { "class": "v ours fade", x: xo, y: cy + 28, "text-anchor": "middle" }, svgEl);
+        oVal.textContent = "×" + p.ours[1].toFixed(2);
+        var gain = Math.round((p.ours[1] / p.base[1] - 1) * 100);
+        var gG = svg("g", { "class": "fade" }, svgEl), gx = (xb + xo) / 2;
+        if (narrow) gx = xo + 38;
+        svg("rect", { "class": "gain-bg", x: gx - 28, y: narrow ? cy - 10 : cy - 34, width: 56, height: 20, rx: 10 }, gG);
+        svg("text", { "class": "gain", x: gx, y: narrow ? cy + 4.5 : cy - 19.5, "text-anchor": "middle" }, gG).textContent = "+" + gain + "%";
+        var acc = svg("text", { "class": "acc fade", x: L.ACC, y: cy + 5, "text-anchor": "middle" }, svgEl);
+        acc.innerHTML = (narrow ? "" : p.base[0].toFixed(1) + " → ") + '<tspan class="b">' + p.ours[0].toFixed(1) + '</tspan>';
+        if (narrow) { var a0 = svg("text", { "class": "desc", x: L.ACC, y: cy + 22, "text-anchor": "middle" }, svgEl); a0.textContent = "was " + p.base[0].toFixed(1); a0.classList.add("fade"); acc._extra = a0; }
+        return { xb: xb, xo: xo, line: line, oDot: oDot, fades: [oVal, gG, acc].concat(acc._extra ? [acc._extra] : []) };
       });
-    }, { threshold: 0.3 });
+    }
+    build();
+    var timers = [], done = false;
+    function later(fn, ms) { timers.push(setTimeout(fn, REDUCED ? 0 : ms)); }
+    function tween(r, dur) {
+      if (REDUCED) { r.line.setAttribute("x2", r.xo - 12); r.oDot.setAttribute("cx", r.xo); return; }
+      var t0 = null;
+      function f(ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        var x = r.xb + (r.xo - r.xb) * e;
+        r.oDot.setAttribute("cx", x);
+        r.line.setAttribute("x2", Math.max(r.xb, x - 12));
+        if (p < 1) requestAnimationFrame(f);
+      }
+      requestAnimationFrame(f);
+    }
+    function play() {
+      done = true;
+      timers.forEach(clearTimeout); timers = [];
+      rows.forEach(function (r) {
+        r.line.setAttribute("x2", r.xb); r.oDot.setAttribute("cx", r.xb); r.oDot.setAttribute("opacity", 0);
+        r.fades.forEach(function (n) { n.classList.remove("on"); });
+      });
+      rows.forEach(function (r, i) {
+        later(function () { r.oDot.setAttribute("opacity", 1); tween(r, 1100); }, 400 + i * 350);
+        later(function () { r.fades.forEach(function (n) { n.classList.add("on"); }); }, 1400 + i * 350);
+      });
+    }
+    $("#plug-replay").addEventListener("click", play);
+    window.addEventListener("resize", function () {
+      if ((svgEl.parentNode.clientWidth < 600) !== narrow) { build(); if (done) play(); }
+    });
+    onVisible(svgEl, play, { threshold: 0.3 });
+    // never leave the chart empty if the observer does not fire
+    setTimeout(function () { if (!done) play(); }, 6000);
   })();
 
   /* ---------------- generalization cards ---------------- */
