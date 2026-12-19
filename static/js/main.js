@@ -75,86 +75,124 @@
   }
   $$(".count").forEach(function (n, i) { countUp(n, 700 + i * 120); });
 
-  /* ---------------- hero canvas: tokens being unmasked ---------------- */
-  (function heroCanvas() {
-    var canvas = $("#hero-canvas");
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext("2d");
-    var CELL = 16, GAP = 7, CYCLE = 9000;
-    var cells = [], W = 0, H = 0, dpr = 1, t0 = 0, running = true, raf = null;
-    var COLORS = [[229, 102, 74], [242, 165, 65], [97, 160, 214]];
+  /* ---------------- motivation animation ---------------- */
+  (function motivation() {
+    var svgEl = $("#mot-svg");
+    if (!svgEl) return;
+    // Final-consistency rate per confidence bin (width 0.1), pooled over all tokens (analysis_confidence.ipynb).
+    var BINS = [0.093932, 0.187738, 0.346395, 0.498214, 0.622893, 0.734089, 0.849984, 0.92661, 0.972121, 0.996823];
+    // Final-consistency rate of individual tokens at confidence in [0.675, 0.725] (paper Fig. 4b).
+    var TOKS = [["We", 0.965], ["L", 0.921], ["friends", 0.889], ["John", 0.850], ["/week", 0.776]];
+    var REF = 0.70, MID = 0.889, ZOOM = 0.70;
+    var VW = 620, VH = 380, ML = 52, MR = 16, MT = 18, MB = 48;
+    svgEl.setAttribute("viewBox", "0 0 " + VW + " " + VH);
+    var sx = function (c) { return ML + c * (VW - ML - MR); };
+    var st = { d0: 0, grow: 0, spread: 0 };   // y-domain lower bound, bar growth, dot spread
+    function sy(r) { return VH - MB - (r - st.d0) / (1 - st.d0) * (VH - MT - MB); }
 
-    function build() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = canvas.clientWidth; H = canvas.clientHeight;
-      canvas.width = W * dpr; canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var step = CELL + GAP, cols = Math.ceil(W / step) + 1, rows = Math.ceil(H / step) + 1;
-      cells = [];
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          cells.push({ x: c * step, y: r * step, col: c / cols, row: r, d: 0, k: 0 });
-        }
+    var defs = svg("defs", {}, svgEl);
+    var clip = svg("clipPath", { id: "mot-clip" }, defs);
+    svg("rect", { x: ML, y: MT - 12, width: VW - ML - MR, height: VH - MT - MB + 12 }, clip);
+    var gGrid = svg("g", { "class": "axis" }, svgEl);
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (c) {
+      svg("text", { x: sx(c), y: VH - MB + 18, "text-anchor": "middle" }, svgEl).setAttribute("class", "axis-x");
+    });
+    $$("text.axis-x", svgEl).forEach(function (t, k) { t.textContent = (k * 0.2).toFixed(1); t.setAttribute("style", "fill:#64748b;font-size:11px"); });
+    svg("text", { "class": "axis-title", x: ML + (VW - ML - MR) / 2, y: VH - 8, "text-anchor": "middle" }, svgEl).textContent = "Confidence of the intermediate prediction";
+    svg("text", { "class": "axis-title", transform: "translate(13," + (MT + (VH - MT - MB) / 2) + ") rotate(-90)", "text-anchor": "middle" }, svgEl).textContent = "Final-consistency rate";
+    var zoomNote = svg("text", { "class": "zoom-note fade", x: VW - MR, y: MT - 4, "text-anchor": "end", opacity: 0 }, svgEl);
+    zoomNote.textContent = "y-axis zoomed to 70–100%";
+    var gPlot = svg("g", { "clip-path": "url(#mot-clip)" }, svgEl);
+    var bw = (VW - ML - MR) / 10;
+    var bars = BINS.map(function (r, k) {
+      var b = svg("rect", { "class": "mbar", x: sx(k / 10) + 2, width: bw - 4, rx: 4 }, gPlot);
+      svg("title", {}, b).textContent = "Confidence " + (k / 10).toFixed(1) + "–" + ((k + 1) / 10).toFixed(1) + ": " + (r * 100).toFixed(1) + "% final-consistent";
+      return b;
+    });
+    var x0 = sx(REF);
+    var ref = svg("line", { "class": "mref fade", x1: x0, x2: x0, y1: MT, y2: VH - MB, opacity: 0 }, svgEl);
+    var refLbl = svg("text", { "class": "mref-lbl fade", x: x0 + 8, y: VH - MB - 10, opacity: 0 }, svgEl);
+    refLbl.textContent = "same confidence ≈ 0.70";
+    var spread = svg("rect", { "class": "mspread fade", x: x0 - 13, width: 26, rx: 10, opacity: 0 }, svgEl);
+    var LX = x0 - 30;
+    var dots = [], labs = [], leads = [];
+    TOKS.forEach(function (t) {
+      leads.push(svg("line", { "class": "mlead fade", opacity: 0 }, svgEl));
+      var g = svg("g", { "class": "mdot fade", opacity: 0 }, svgEl);
+      var c = svg("circle", { cx: x0, r: 7 }, g);
+      svg("title", {}, g).textContent = t[0] + ": " + (t[1] * 100).toFixed(1) + "% final-consistent at confidence ≈ 0.70";
+      dots.push(c);
+      var tx = svg("text", { "class": "mlab fade", x: LX, "text-anchor": "end", opacity: 0 }, svgEl);
+      tx.innerHTML = t[0] + ' <tspan class="v">' + (t[1] * 100).toFixed(1) + '%</tspan>';
+      labs.push(tx);
+    });
+
+    function render() {
+      // grid + y ticks for the current domain
+      while (gGrid.firstChild) gGrid.removeChild(gGrid.firstChild);
+      var range = 1 - st.d0, stp = range > 0.6 ? 0.25 : (range > 0.4 ? 0.1 : 0.05);
+      for (var r = Math.ceil(st.d0 / stp - 1e-9) * stp; r <= 1 + 1e-9; r += stp) {
+        svg("line", { "class": "gridl", x1: ML, x2: VW - MR, y1: sy(r), y2: sy(r) }, gGrid);
+        svg("text", { x: ML - 8, y: sy(r) + 4, "text-anchor": "end" }, gGrid).textContent = Math.round(r * 100) + "%";
       }
-      reseed();
-    }
-    function reseed() {
-      cells.forEach(function (cl) {
-        // left-to-right blocks, with per-token jitter: every token commits at its own time
-        var block = Math.floor(cl.col * 4) / 4;
-        cl.d = 300 + block * 5200 + Math.random() * 1900;
-        var p = Math.random();
-        cl.k = p < 0.62 ? 0 : (p < 0.82 ? 1 : 2);
-        cl.on = Math.random() < 0.8;
+      var base = VH - MB;
+      bars.forEach(function (b, k) {
+        var top = sy(st.d0 + (BINS[k] - st.d0) * 1) ;
+        var h = Math.max(0, (base - top)) * Math.min(1, Math.max(0, st.grow * 10 - k * 0.9));
+        b.setAttribute("y", base - h); b.setAttribute("height", h);
       });
-    }
-    function draw(ts) {
-      if (!t0) t0 = ts;
-      var t = ts - t0;
-      if (t > CYCLE) { t0 = ts; t = 0; reseed(); }
-      var fade = t > CYCLE - 1300 ? (CYCLE - t) / 1300 : 1;
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < cells.length; i++) {
-        var cl = cells[i];
-        var since = t - cl.d;
-        if (since > 0 && cl.on) {
-          var a = Math.min(1, since / 450);
-          var glow = since < 600 ? 1 - since / 600 : 0;
-          var col = COLORS[cl.k];
-          ctx.fillStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + ((0.28 * a + 0.55 * glow) * fade).toFixed(3) + ")";
-          var s = CELL * (1 + 0.25 * glow), o = (s - CELL) / 2;
-          roundRect(cl.x - o, cl.y - o, s, s, 4);
-          ctx.fill();
-        } else {
-          ctx.strokeStyle = "rgba(255,255,255,0.07)";
-          ctx.lineWidth = 1;
-          roundRect(cl.x + 0.5, cl.y + 0.5, CELL - 1, CELL - 1, 4);
-          ctx.stroke();
-        }
+      var ys = TOKS.map(function (t) { return sy(MID + (t[1] - MID) * st.spread); });
+      dots.forEach(function (c, k) { c.setAttribute("cy", ys[k]); });
+      spread.setAttribute("y", Math.min.apply(null, ys) - 12);
+      spread.setAttribute("height", Math.max.apply(null, ys) - Math.min.apply(null, ys) + 24);
+      var ly = ys.slice();
+      for (var it = 0; it < 30; it++) {
+        for (var k = 1; k < ly.length; k++) if (ly[k] - ly[k - 1] < 18) { var d = (18 - (ly[k] - ly[k - 1])) / 2; ly[k] += d; ly[k - 1] -= d; }
       }
-      if (running) raf = requestAnimationFrame(draw);
+      labs.forEach(function (t, k) { t.setAttribute("y", ly[k] + 4); });
+      leads.forEach(function (l, k) { l.setAttribute("x1", x0 - 9); l.setAttribute("y1", ys[k]); l.setAttribute("x2", LX + 4); l.setAttribute("y2", ly[k]); });
     }
-    function roundRect(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
+    var gen = 0;
+    function tween(key, to, dur, done) {
+      var from = st[key], t0 = null, my = gen;
+      if (REDUCED || !dur) { st[key] = to; render(); if (done) done(); return; }
+      function f(ts) {
+        if (my !== gen) return;
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        st[key] = from + (to - from) * e; render();
+        if (p < 1) raf = requestAnimationFrame(f); else if (done) done();
+      }
+      raf = requestAnimationFrame(f);
     }
-    build();
-    var rt;
-    window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 150); });
-    if (REDUCED) { running = false; t0 = 1; draw(1 + CYCLE * 0.55); return; }
-    raf = requestAnimationFrame(draw);
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) {
-        var vis = en[0].isIntersecting;
-        if (vis && !running) { running = true; t0 = 0; raf = requestAnimationFrame(draw); }
-        if (!vis) { running = false; cancelAnimationFrame(raf); }
-      }).observe(canvas);
+    var steps = $$(".mot-steps li"), timers = [], raf = null;
+    function later(fn, ms) { timers.push(setTimeout(fn, REDUCED ? 0 : ms)); }
+    function show(nodes, on) { nodes.forEach(function (n) { n.setAttribute("opacity", on ? 1 : 0); }); }
+    function step(k) { steps.forEach(function (li, j) { li.classList.toggle("on", j <= k); }); }
+    function play() {
+      timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); gen++;
+      st.d0 = 0; st.grow = 0; st.spread = 0; render();
+      step(-1);
+      bars.forEach(function (b) { b.classList.remove("dim"); });
+      show([ref, refLbl, spread, zoomNote].concat(leads, labs, $$(".mdot", svgEl)), false);
+      later(function () { step(0); tween("grow", 1, 1500); }, 150);
+      later(function () {
+        show([ref, refLbl], true);
+        bars.forEach(function (b, k) { if (k !== 6 && k !== 7) b.classList.add("dim"); });
+      }, 2000);
+      later(function () { show($$(".mdot", svgEl), true); }, 2500);
+      later(function () {
+        step(1);
+        show([zoomNote, spread], true);
+        tween("d0", ZOOM, 1400);
+        later(function () { tween("spread", 1, 1200); }, 200);
+      }, 3200);
+      later(function () { show(leads.concat(labs), true); }, 4500);
+      later(function () { step(2); }, 6200);
     }
+    render();
+    $("#mot-replay").addEventListener("click", play);
+    onVisible($("#mot"), play, { threshold: 0.4 });
   })();
 
   /* ---------------- method demo (paper Fig. 1) ---------------- */

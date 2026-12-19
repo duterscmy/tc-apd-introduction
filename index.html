@@ -84,8 +84,6 @@
 
 <!-- ============================ HERO ============================ -->
 <header class="hero" id="top">
-  <canvas id="hero-canvas" aria-hidden="true"></canvas>
-  <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-inner">
     <div class="venue-pill"><span class="dot"></span>ICLR 2027</div>
     <h1 class="hero-title">
@@ -112,74 +110,64 @@
     </div>
 
     <div class="hero-buttons">
-      <a class="btn btn-light" href="https://openreview.net/pdf?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i>Paper</a>
-      <a class="btn btn-light" href="https://github.com/duterscmy/TC-APD" target="_blank" rel="noopener"><i class="fab fa-github"></i>Code</a>
-      <a class="btn btn-ghost" href="https://openreview.net/forum?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-comments"></i>OpenReview</a>
+      <a class="btn btn-dark" href="https://openreview.net/pdf?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i>Paper</a>
+      <a class="btn btn-dark" href="https://github.com/duterscmy/TC-APD" target="_blank" rel="noopener"><i class="fab fa-github"></i>Code</a>
+      <a class="btn btn-outline" href="https://openreview.net/forum?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-comments"></i>OpenReview</a>
     </div>
 
     <div class="stats">
       <div class="stat">
         <div class="stat-num"><span class="count" data-to="3.73" data-dec="2">0</span><small>×</small></div>
-        <div class="stat-label">fewer forward passes than<br>standard decoding on LLaDA</div>
+        <div class="stat-label">fewer forward passes than standard decoding on LLaDA</div>
       </div>
       <div class="stat">
         <div class="stat-num"><span class="count" data-to="48.0" data-dec="1">0</span></div>
-        <div class="stat-label">average accuracy<br>(standard decoding: 47.9)</div>
+        <div class="stat-label">average accuracy (standard decoding: 47.9)</div>
       </div>
       <div class="stat">
         <div class="stat-num"><span class="count" data-to="27.6" data-dec="1">0</span><small>%</small></div>
-        <div class="stat-label">fewer NFE than fixed-threshold<br>APD at the same max threshold</div>
+        <div class="stat-label">fewer NFE than fixed-threshold APD at the same max threshold</div>
       </div>
       <div class="stat">
         <div class="stat-num">0</div>
-        <div class="stat-label">training, extra modules<br>or extra forward passes</div>
+        <div class="stat-label">training, extra modules or extra forward passes</div>
       </div>
     </div>
   </div>
-  <a class="scroll-cue" href="#tldr" aria-label="Scroll down"><span></span></a>
 </header>
 
 <main>
-
-<!-- ============================ TL;DR ============================ -->
-<section class="section" id="tldr">
-  <div class="wrap">
-    <p class="eyebrow reveal">TL;DR</p>
-    <h2 class="lead reveal">A confidence of <span class="hl-blue">0.85</span> does not mean the same thing for every token.
-      TC-APD gives <span class="hl-coral">each token its own threshold</span>, calibrated once offline, and decodes diffusion LMs faster at the same quality.</h2>
-    <div class="cards">
-      <div class="card reveal">
-        <div class="card-icon"><i class="fas fa-layer-group"></i></div>
-        <h3>The problem</h3>
-        <p>Adaptive parallel decoding commits every masked token whose confidence exceeds <b>one global threshold</b>. Tokens that are already reliable at lower confidence still have to wait.</p>
-      </div>
-      <div class="card reveal">
-        <div class="card-icon coral"><i class="fas fa-sliders-h"></i></div>
-        <h3>The fix</h3>
-        <p>From standard denoising traces, find for each token the <b>smallest confidence at which it is final-consistent ≥ 99.5%</b> of the time.</p>
-      </div>
-      <div class="card reveal">
-        <div class="card-icon amber"><i class="fas fa-bolt"></i></div>
-        <h3>The cost</h3>
-        <p>A <b>table lookup</b> at inference. No training, no auxiliary network, no extra forward pass. It also plugs into SOAR and Dynamic-DLLM.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- ============================ MOTIVATION ============================ -->
 <section class="section alt" id="motivation">
   <div class="wrap">
     <p class="eyebrow reveal">Motivation</p>
-    <h2 class="title reveal">Confidence is token-dependent</h2>
+    <h2 class="title reveal">One global threshold, many different tokens</h2>
+    <p class="sub reveal">Adaptive parallel decoding commits every masked token whose confidence exceeds <b>a single global threshold</b>. This assumes that a confidence value means the same thing for every token. It does not.</p>
+
+    <div class="mot reveal" id="mot">
+      <div class="mot-chart">
+        <svg id="mot-svg" role="img" aria-label="Final-consistency rate by confidence, pooled and for five tokens at confidence 0.70"></svg>
+      </div>
+      <div class="mot-side">
+        <ol class="mot-steps">
+          <li data-k="0"><b>On average, confidence is informative.</b> Pooled over all tokens, an intermediate prediction is more likely to survive to the final output when its confidence is higher.</li>
+          <li data-k="1"><b>Per token, it is not.</b> At the same confidence (≈ 0.70), the final-consistency rate ranges from <b>77.6%</b> for <code>/week</code> to <b>96.5%</b> for <code>We</code>. Across 500 frequent tokens, P10–P90 spans 82.7%–93.9%.</li>
+          <li data-k="2"><b>So one threshold cannot fit all.</b> It is too strict for reliable tokens, which wait for no reason, and too loose for unreliable ones. <span class="hl-coral"><b>TC-APD gives each token its own threshold.</b></span></li>
+        </ol>
+        <button class="replay" id="mot-replay"><i class="fas fa-redo"></i> Replay</button>
+      </div>
+    </div>
+    <p class="src-note reveal">Bars: final-consistency rate per confidence bin, pooled over all tokens in LLaDA standard-decoding traces. Dots: individual tokens with confidence in [0.675, 0.725].</p>
+
     <div class="fig-row">
       <figure class="fig reveal">
         <img src="static/images/token_confidence.png" alt="Average confidence and parallel-decoding ratio of selected tokens" loading="lazy">
-        <figcaption><b>Confidence varies strongly across tokens.</b> Some tokens (<em>relationships</em>, <em>construct</em>) are almost always predicted with low confidence, while digits and math symbols are very confident. Under a global threshold, the low-confidence tokens are rarely decoded in parallel (bottom), even when the model keeps predicting them correctly.</figcaption>
+        <figcaption><b>Confidence varies strongly across tokens.</b> Some tokens (<em>relationships</em>, <em>construct</em>) are almost always predicted with low confidence, while digits and math symbols are very confident. Under a global threshold, low-confidence tokens are rarely decoded in parallel (bottom), even when the model keeps predicting them correctly.</figcaption>
       </figure>
       <figure class="fig reveal">
         <img src="static/images/confidence_consistency.png" alt="Confidence versus final-consistency rate, averaged and per token" loading="lazy">
-        <figcaption><b>The same confidence means different reliability.</b> On average, the chance that an intermediate prediction matches the final output grows with confidence (a). Per token, however, the same confidence corresponds to very different final-consistency rates (b). So, <b>should each token have its own threshold?</b></figcaption>
+        <figcaption><b>The paper's version of the animation above.</b> (a) Final-consistency rate grows with confidence on average. (b) For individual tokens, the same confidence corresponds to different final-consistency rates. So, <b>should each token have its own threshold?</b></figcaption>
       </figure>
     </div>
   </div>
@@ -246,7 +234,7 @@
 </section>
 
 <!-- ============================ DECODING PATH ============================ -->
-<section class="section dark" id="path">
+<section class="section alt" id="path">
   <div class="wrap">
     <p class="eyebrow reveal">Decoding path</p>
     <h2 class="title reveal">Same block, <span class="hl-coral">56% fewer steps</span></h2>
@@ -270,7 +258,7 @@
       </div>
     </div>
     <div class="race-ctrl">
-      <button class="replay light" id="race-replay"><i class="fas fa-play"></i> Replay</button>
+      <button class="replay" id="race-replay"><i class="fas fa-play"></i> Replay</button>
       <span class="race-legend"><i class="sw sw-blue"></i>Fixed <i class="sw sw-coral"></i>TC-APD <i class="sw sw-hatch"></i>low confidence</span>
     </div>
   </div>
