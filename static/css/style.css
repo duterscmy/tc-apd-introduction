@@ -361,11 +361,11 @@ b, strong { font-weight: 650; }
 @keyframes cellpop { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); } }
 
 /* ---------- affiliation logos ---------- */
-.logos { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 28px; margin: 16px auto 14px; }
-.logos img { display: block; height: 24px; width: auto; flex: none; opacity: .9; transition: opacity .2s; }
+.logos { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 26px; margin: 14px auto 14px; }
+.logos img { display: block; height: 20px; width: auto; flex: none; opacity: .9; transition: opacity .2s; }
 .logos img:hover { opacity: 1; }
-.logos .lg-yale { height: 21px; }
-.logos .lg-surrey { height: 20px; }
+.logos .lg-yale { height: 18px; }
+.logos .lg-surrey { height: 17px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
