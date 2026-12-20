@@ -7,7 +7,7 @@
   <meta name="title" content="TELL: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
   <meta name="description" content="TELL replaces the single global confidence threshold of adaptive parallel decoding with per-token thresholds calibrated offline, accelerating diffusion language models without training or extra forward passes. ICLR 2027.">
   <meta name="keywords" content="Diffusion Language Model, Parallel Decoding, Adaptive Parallel Decoding, Calibration, LLaDA, Inference Acceleration, ICLR 2027">
-  <meta name="author" content="Mingyu Cao, Lingfei Qian, Yan Wang, Liang He, Da Li, Xilu Wang, Lu Yin">
+  <meta name="author" content="Mingyu Cao, Liang He, Lingfei Qian, Yan Wang, Da Li, Xilu Wang, Lu Yin">
   <meta name="robots" content="index, follow">
 
   <meta property="og:type" content="article">
@@ -20,9 +20,9 @@
 
   <meta name="citation_title" content="Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
   <meta name="citation_author" content="Cao, Mingyu">
+  <meta name="citation_author" content="He, Liang">
   <meta name="citation_author" content="Qian, Lingfei">
   <meta name="citation_author" content="Wang, Yan">
-  <meta name="citation_author" content="He, Liang">
   <meta name="citation_author" content="Li, Da">
   <meta name="citation_author" content="Wang, Xilu">
   <meta name="citation_author" content="Yin, Lu">
@@ -48,9 +48,9 @@
     "description": "TELL estimates a separate confidence threshold for each token from offline denoising traces and uses them through a token-level lookup to guide adaptive parallel decoding of diffusion language models.",
     "author": [
       {"@type": "Person", "name": "Mingyu Cao", "affiliation": {"@type": "Organization", "name": "University of Surrey"}},
+      {"@type": "Person", "name": "Liang He", "affiliation": {"@type": "Organization", "name": "Tongji University"}},
       {"@type": "Person", "name": "Lingfei Qian", "affiliation": {"@type": "Organization", "name": "Yale University"}},
       {"@type": "Person", "name": "Yan Wang", "affiliation": {"@type": "Organization", "name": "Yale University"}},
-      {"@type": "Person", "name": "Liang He", "affiliation": {"@type": "Organization", "name": "Tongji University"}},
       {"@type": "Person", "name": "Da Li", "affiliation": {"@type": "Organization", "name": "University of York"}},
       {"@type": "Person", "name": "Xilu Wang", "affiliation": {"@type": "Organization", "name": "University of Surrey"}},
       {"@type": "Person", "name": "Lu Yin", "affiliation": {"@type": "Organization", "name": "Shenzhen University of Advanced Technology"}}
@@ -93,21 +93,21 @@
     </h1>
 
     <div class="authors">
-      <a href="https://duterscmy.github.io/" target="_blank" rel="noopener">Mingyu Cao<sup>1</sup></a>
-      <a href="https://scholar.google.com/citations?user=EYKXSgUAAAAJ" target="_blank" rel="noopener">Lingfei Qian<sup>2</sup></a>
-      <a href="https://medicine.yale.edu/profile/yan-wang-yw937/" target="_blank" rel="noopener">Yan Wang<sup>2</sup></a>
-      <a href="https://scholar.google.com/citations?user=x9IV88MAAAAJ" target="_blank" rel="noopener">Liang He<sup>3</sup></a>
+      <a href="https://duterscmy.github.io/" target="_blank" rel="noopener">Mingyu Cao<sup>1,*</sup></a>
+      <a href="https://scholar.google.com/citations?user=x9IV88MAAAAJ" target="_blank" rel="noopener">Liang He<sup>2,*</sup></a>
+      <a href="https://scholar.google.com/citations?user=EYKXSgUAAAAJ" target="_blank" rel="noopener">Lingfei Qian<sup>3</sup></a>
+      <a href="https://medicine.yale.edu/profile/yan-wang-yw937/" target="_blank" rel="noopener">Yan Wang<sup>3</sup></a>
       <a href="https://dali-dl.github.io/" target="_blank" rel="noopener">Da Li<sup>4</sup></a>
       <a href="https://scholar.google.com/citations?user=Xmlr1xQAAAAJ" target="_blank" rel="noopener">Xilu Wang<sup>1</sup></a>
       <a href="https://luuyin.com/" target="_blank" rel="noopener">Lu Yin<sup>5,✉</sup></a>
     </div>
     <div class="affils">
       <span><sup>1</sup>University of Surrey</span>
-      <span><sup>2</sup>Yale University</span>
-      <span><sup>3</sup>Tongji University</span>
+      <span><sup>2</sup>Tongji University</span>
+      <span><sup>3</sup>Yale University</span>
       <span><sup>4</sup>University of York</span>
       <span><sup>5</sup>Shenzhen University of Advanced Technology</span>
-      <span class="corr"><sup>✉</sup>Corresponding author</span>
+      <span class="corr"><sup>*</sup>Equal contribution &nbsp; <sup>✉</sup>Corresponding author</span>
     </div>
     <div class="logos">
       <img src="static/images/logos/yale.svg" alt="Yale University" class="lg-yale" height="25">
@@ -324,7 +324,7 @@
       <button class="copy" id="copy-bib"><i class="fas fa-copy"></i> <span>Copy</span></button>
       <pre id="bibtex-code"><code>@inproceedings{cao2027tell,
   title     = {Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models},
-  author    = {Cao, Mingyu and Qian, Lingfei and Wang, Yan and He, Liang and Li, Da and Wang, Xilu and Yin, Lu},
+  author    = {Cao, Mingyu and He, Liang and Qian, Lingfei and Wang, Yan and Li, Da and Wang, Xilu and Yin, Lu},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2027}
 }</code></pre>
