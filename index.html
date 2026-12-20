@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta name="title" content="TC-APD: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
-  <meta name="description" content="TC-APD replaces the single global confidence threshold of adaptive parallel decoding with per-token thresholds calibrated offline, accelerating diffusion language models without training or extra forward passes. ICLR 2027.">
+  <meta name="title" content="TELL: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
+  <meta name="description" content="TELL replaces the single global confidence threshold of adaptive parallel decoding with per-token thresholds calibrated offline, accelerating diffusion language models without training or extra forward passes. ICLR 2027.">
   <meta name="keywords" content="Diffusion Language Model, Parallel Decoding, Adaptive Parallel Decoding, Calibration, LLaDA, Inference Acceleration, ICLR 2027">
   <meta name="author" content="Mingyu Cao, Lingfei Qian, Yan Wang, Liang He, Da Li, Xilu Wang, Lu Yin">
   <meta name="robots" content="index, follow">
@@ -15,7 +15,7 @@
   <meta property="og:description" content="Per-token confidence thresholds, calibrated once offline, make adaptive parallel decoding of diffusion language models faster at the same quality. ICLR 2027.">
   <meta property="og:url" content="https://duterscmy.github.io/tc-apd-introduction">
   <meta property="og:image" content="https://duterscmy.github.io/tc-apd-introduction/static/images/overview.png">
-  <meta property="og:image:alt" content="TC-APD overview">
+  <meta property="og:image:alt" content="TELL overview">
   <meta name="twitter:card" content="summary_large_image">
 
   <meta name="citation_title" content="Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models">
@@ -31,21 +31,21 @@
 
   <meta name="theme-color" content="#0b1020">
 
-  <title>TC-APD: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models</title>
+  <title>TELL: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css?v=20261219b">
+  <link rel="stylesheet" href="static/css/style.css?v=20261220">
   <script defer src="static/js/fontawesome.all.min.js"></script>
-  <script defer src="static/js/main.js?v=20261219b"></script>
+  <script defer src="static/js/main.js?v=20261220"></script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ScholarlyArticle",
     "headline": "Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models",
-    "description": "TC-APD estimates a separate confidence threshold for each token from offline denoising traces and uses them through a token-level lookup to guide adaptive parallel decoding of diffusion language models.",
+    "description": "TELL estimates a separate confidence threshold for each token from offline denoising traces and uses them through a token-level lookup to guide adaptive parallel decoding of diffusion language models.",
     "author": [
       {"@type": "Person", "name": "Mingyu Cao", "affiliation": {"@type": "Organization", "name": "University of Surrey"}},
       {"@type": "Person", "name": "Lingfei Qian", "affiliation": {"@type": "Organization", "name": "Yale University"}},
@@ -119,14 +119,14 @@
 
     <div class="hero-buttons">
       <a class="btn btn-dark" href="https://openreview.net/pdf?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i>Paper</a>
-      <a class="btn btn-dark" href="https://github.com/duterscmy/TC-APD" target="_blank" rel="noopener"><i class="fab fa-github"></i>Code</a>
+      <a class="btn btn-dark" href="https://github.com/duterscmy/TELL" target="_blank" rel="noopener"><i class="fab fa-github"></i>Code</a>
       <a class="btn btn-outline" href="https://openreview.net/forum?id=bm5Bvszv36" target="_blank" rel="noopener"><i class="fas fa-comments"></i>OpenReview</a>
     </div>
 
     <div class="keyidea">
       <span class="keyidea-tag">Key idea</span>
       The same confidence means <b>different reliability for different tokens</b>.
-      So instead of one global threshold, TC-APD gives <b class="hl-coral">each token its own threshold</b>, calibrated once offline.
+      So instead of one global threshold, <b>TELL</b> (<b>T</b>ok<b>E</b>n-<b>L</b>evel ca<b>L</b>ibrated Adaptive Parallel Decoding) gives <b class="hl-coral">each token its own threshold</b>, calibrated once offline.
     </div>
     <div class="metrics">
       <span><b><span class="count" data-to="3.73" data-dec="2">0</span>×</b> fewer forward passes</span>
@@ -158,7 +158,7 @@
       <div class="cmp-take" id="cmp-take">
         <i class="fas fa-arrow-right"></i>
         Same score, very different reliability. A single threshold is <b>too strict for <code>We</code></b> (97% kept) and <b>too loose for <code>/week</code></b> (78% kept).
-        TC-APD therefore gives <b class="hl-coral">each token its own threshold</b>.
+        TELL therefore gives <b class="hl-coral">each token its own threshold</b>.
       </div>
       <button class="replay" id="mot-replay"><i class="fas fa-redo"></i> Replay</button>
     </div>
@@ -183,7 +183,7 @@
       <div class="demo-head">
         <div class="seg" role="tablist" aria-label="Commit rule">
           <button class="seg-btn" data-mode="global" role="tab">Global threshold τ = 0.90</button>
-          <button class="seg-btn active" data-mode="token" role="tab">TC-APD: token-level τ<sub>v</sub></button>
+          <button class="seg-btn active" data-mode="token" role="tab">TELL: token-level τ<sub>v</sub></button>
         </div>
         <div class="demo-score"><span id="demo-count">3</span> / 5 tokens committed this step</div>
       </div>
@@ -245,16 +245,16 @@
       </div>
       <div class="race-col">
         <div class="race-head">
-          <span class="tag tag-coral">TC-APD</span>
-          <span class="race-steps"><b id="race-tc">0</b> steps</span>
+          <span class="tag tag-coral">TELL</span>
+          <span class="race-steps"><b id="race-tell">0</b> steps</span>
         </div>
-        <div class="race-grid" id="grid-tc" aria-label="TC-APD decoding path"></div>
+        <div class="race-grid" id="grid-tell" aria-label="TELL decoding path"></div>
         <div class="race-done" id="race-done"><i class="fas fa-flag-checkered"></i> Block finished in 8 steps, Fixed APD needs 18</div>
       </div>
     </div>
     <div class="race-ctrl">
       <button class="replay" id="race-replay"><i class="fas fa-play"></i> Replay</button>
-      <span class="race-legend"><i class="sw sw-blue"></i>Fixed <i class="sw sw-coral"></i>TC-APD <i class="sw sw-hatch"></i>low confidence</span>
+      <span class="race-legend"><i class="sw sw-blue"></i>Fixed <i class="sw sw-coral"></i>TELL <i class="sw sw-hatch"></i>low confidence</span>
     </div>
   </div>
 </section>
@@ -264,12 +264,12 @@
   <div class="wrap">
     <p class="eyebrow reveal"><span class="num">04</span>Main results on LLaDA-8B-Instruct</p>
     <h2 class="title reveal">Faster, with no accuracy loss</h2>
-    <p class="sub reveal">Average over GSM8K, MATH500 and HumanEval. At the same max threshold (0.90), TC-APD cuts the average NFE from 94.7 to <b>68.6</b> (×2.70 → <b>×3.73</b>) and matches standard decoding (48.0 vs. 47.9).</p>
+    <p class="sub reveal">Average over GSM8K, MATH500 and HumanEval. At the same max threshold (0.90), TELL cuts the average NFE from 94.7 to <b>68.6</b> (×2.70 → <b>×3.73</b>) and matches standard decoding (48.0 vs. 47.9).</p>
 
     <div class="chart-card reveal">
       <div class="chart-top">
         <div class="chart-legend">
-          <span><i class="sw sw-coral round"></i>TC-APD</span>
+          <span><i class="sw sw-coral round"></i>TELL</span>
           <span><i class="sw sw-blue round"></i>Fixed APD</span>
           <span><i class="sw sw-gray round"></i>Other methods</span>
           <span><i class="sw sw-ink round"></i>Standard</span>
@@ -281,7 +281,7 @@
 
     <details class="full-table reveal">
       <summary><i class="fas fa-table"></i> Show the full Table 1</summary>
-      <img src="static/images/table1.png" alt="Table 1: main results on LLaDA-8B-Instruct" loading="lazy">
+      <img src="static/images/table1.png?v=20261220" alt="Table 1: main results on LLaDA-8B-Instruct" loading="lazy">
     </details>
   </div>
 </section>
@@ -292,16 +292,16 @@
   <div class="wrap">
     <p class="eyebrow reveal"><span class="num">05</span>Plug-and-play</p>
     <h2 class="title reveal">Works on top of other parallel decoders</h2>
-    <p class="sub reveal">TC-APD only swaps the global threshold for a per-token table lookup, so it drops into existing decoders <b>without changing anything else</b>. Each one gets faster at about the same accuracy.</p>
+    <p class="sub reveal">TELL only swaps the global threshold for a per-token table lookup, so it drops into existing decoders <b>without changing anything else</b>. Each one gets faster at about the same accuracy.</p>
     <div class="chart-card plug-card reveal">
       <div class="chart-top">
         <div class="chart-legend">
           <span><i class="sw sw-blue round"></i>Original decoder</span>
-          <span><i class="sw sw-coral round"></i>+ TC-APD</span>
+          <span><i class="sw sw-coral round"></i>+ TELL</span>
         </div>
         <button class="replay" id="plug-replay"><i class="fas fa-redo"></i> Replay</button>
       </div>
-      <svg id="plug-chart" role="img" aria-label="Speedup and accuracy of Fast-dLLM, SOAR and Dynamic-DLLM, with and without TC-APD"></svg>
+      <svg id="plug-chart" role="img" aria-label="Speedup and accuracy of Fast-dLLM, SOAR and Dynamic-DLLM, with and without TELL"></svg>
     </div>
     <p class="src-note reveal">LLaDA-8B-Instruct, average over GSM8K, MATH500 and HumanEval. Fast-dLLM refers to its fixed-threshold parallel decoding (τ = 0.90; Fixed APD in Table 1); SOAR and Dynamic-DLLM from paper Tables A4 and A5.</p>
   </div>
@@ -322,7 +322,7 @@
     <p class="eyebrow reveal">Citation</p>
     <div class="bib reveal">
       <button class="copy" id="copy-bib"><i class="fas fa-copy"></i> <span>Copy</span></button>
-      <pre id="bibtex-code"><code>@inproceedings{cao2027tcapd,
+      <pre id="bibtex-code"><code>@inproceedings{cao2027tell,
   title     = {Beyond Global Thresholds: Token-Level Calibrated Adaptive Parallel Decoding for Diffusion Language Models},
   author    = {Cao, Mingyu and Qian, Lingfei and Wang, Yan and He, Liang and Li, Da and Wang, Xilu and Yin, Lu},
   booktitle = {International Conference on Learning Representations (ICLR)},
@@ -336,7 +336,7 @@
 
 <footer class="footer">
   <div class="wrap">
-    <p>TC-APD · ICLR 2027 · <a href="https://github.com/duterscmy/TC-APD" target="_blank" rel="noopener">Code on GitHub</a></p>
+    <p>TELL · ICLR 2027 · <a href="https://github.com/duterscmy/TELL" target="_blank" rel="noopener">Code on GitHub</a></p>
     <p class="small">Page content is licensed under <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>. Inspired by the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page.</p>
   </div>
 </footer>

@@ -1,4 +1,4 @@
-/* TC-APD project page interactions. No dependencies. */
+/* TELL project page interactions. No dependencies. */
 (function () {
   "use strict";
 
@@ -239,8 +239,8 @@
       }
       return cells;
     }
-    var gF = buildGrid($("#grid-fixed")), gT = buildGrid($("#grid-tc"));
-    var cF = $("#race-fixed"), cT = $("#race-tc"), done = $("#race-done");
+    var gF = buildGrid($("#grid-fixed")), gT = buildGrid($("#grid-tell"));
+    var cF = $("#race-fixed"), cT = $("#race-tell"), done = $("#race-done");
     var timer = null, STEP = REDUCED ? 0 : 420;
 
     function paintRow(grid, steps, s, cls) {
@@ -291,8 +291,8 @@
       { name: "Dynamic-DLLM", short: "Dynamic-DLLM", g: "gray", d: [[73.0, 76.8, 3.33], [32.0, 105.0, 2.43], [37.2, 97.5, 2.62], [47.4, 93.1, 2.75]] },
       { name: "OSDT", short: "OSDT", g: "gray", d: [[68.6, 40.8, 6.27], [30.2, 61.2, 4.18], [27.4, 61.8, 4.14], [42.1, 54.6, 4.69]] },
       { name: "Learn2PD", short: "Learn2PD", g: "gray", d: [[69.9, 57.8, 4.43], [33.4, 88.4, 2.90], [37.8, 78.8, 3.25], [47.0, 75.0, 3.41]] },
-      { name: "TC-APD (0.80)", short: "TC-APD 0.80", g: "coral", d: [[72.3, 53.8, 4.76], [33.2, 80.7, 3.17], [37.6, 62.1, 4.12], [47.7, 65.5, 3.91]] },
-      { name: "TC-APD (0.90)", short: "TC-APD 0.90", g: "coral", d: [[72.1, 56.4, 4.54], [33.4, 82.5, 3.10], [38.4, 66.9, 3.83], [48.0, 68.6, 3.73]] }
+      { name: "TELL (0.80)", short: "TELL 0.80", g: "coral", d: [[72.3, 53.8, 4.76], [33.2, 80.7, 3.17], [37.6, 62.1, 4.12], [47.7, 65.5, 3.91]] },
+      { name: "TELL (0.90)", short: "TELL 0.90", g: "coral", d: [[72.1, 56.4, 4.54], [33.4, 82.5, 3.10], [38.4, 66.9, 3.83], [48.0, 68.6, 3.73]] }
     ];
     var COLOR = { ink: "#475569", gray: "#a3acb8", blue: "#2f6f9f", coral: "#e5664a" };
     var VW = 640, VH = 430, ML = 50, MR = 18, MT = 26, MB = 48;
